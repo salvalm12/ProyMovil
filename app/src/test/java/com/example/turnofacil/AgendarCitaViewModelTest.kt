@@ -1,6 +1,7 @@
 package com.example.turnofacil
 
-import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.data.fake.FakeAppointmentRepository
+import com.example.turnofacil.data.fake.FakeServiceRepository
 import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.ui.viewmodel.Adicional
 import com.example.turnofacil.ui.viewmodel.AgendarCitaViewModel
@@ -21,11 +22,8 @@ class AgendarCitaViewModelTest {
 
     @Test
     fun `total suma el precio del servicio mas los adicionales seleccionados`() {
-        val servicioRepo = FakeServicioRepositorio(
-            serviciosIniciales = listOf(servicioPrueba),
-            adicionalesIniciales = listOf(adicionalLavado, adicionalMasaje),
-        )
-        val citaRepo = FakeCitaRepositorio()
+        val servicioRepo = FakeServiceRepository()
+        val citaRepo = FakeAppointmentRepository(servicioRepo)
         val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo)
 
         assertEquals(150.0, viewModel.uiState.value.total, 0.01)
@@ -39,8 +37,8 @@ class AgendarCitaViewModelTest {
 
     @Test
     fun `nombre vacio marca error`() {
-        val servicioRepo = FakeServicioRepositorio(serviciosIniciales = listOf(servicioPrueba))
-        val citaRepo = FakeCitaRepositorio()
+        val servicioRepo = FakeServiceRepository()
+        val citaRepo = FakeAppointmentRepository(servicioRepo)
         val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo)
 
         viewModel.onNombreChange("")

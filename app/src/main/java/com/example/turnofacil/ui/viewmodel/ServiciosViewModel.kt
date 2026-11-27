@@ -2,6 +2,7 @@ package com.example.turnofacil.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.turnofacil.data.repository.ServiceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,7 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class ServiciosViewModel(
-    private val servicioRepositorio: ServicioRepositorio,
+    private val serviceRepository: ServiceRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServiciosUiState(cargando = true))
@@ -22,7 +23,7 @@ class ServiciosViewModel(
 
     private fun cargarServicios() {
         viewModelScope.launch {
-            servicioRepositorio.observarServicios()
+            serviceRepository.observeActive()
                 .map { lista ->
                     val activos = lista.filter { it.active }
                     ServiciosUiState(servicios = activos, cargando = false, error = null)

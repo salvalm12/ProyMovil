@@ -1,5 +1,6 @@
 package com.example.turnofacil.data.remote
 
+import com.example.turnofacil.BuildConfig
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -9,8 +10,6 @@ import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
 object NetworkModule {
-
-    private const val BASE_URL = "https://api.turnofacil.com/"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -25,7 +24,7 @@ object NetworkModule {
             .writeTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BODY
+                    level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
                 }
             )
             .build()
@@ -34,7 +33,7 @@ object NetworkModule {
     val api: TurnoApi by lazy {
         val contentType = "application/json".toMediaType()
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()

@@ -14,11 +14,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.turnofacil.data.AppContainer
 import com.example.turnofacil.ui.admin.ServiceAdminScreen
+import com.example.turnofacil.ui.admin.ServiceAdminViewModel
 import com.example.turnofacil.ui.agenda.AgendaScreen
+import com.example.turnofacil.ui.agenda.AgendaViewModel
 import com.example.turnofacil.ui.detail.DetailScreen
+import com.example.turnofacil.ui.detail.DetailViewModel
 import com.example.turnofacil.ui.screens.AgendarCitaScreen
 import com.example.turnofacil.ui.screens.ServiciosScreen
 import com.example.turnofacil.ui.settings.SettingsScreen
+import com.example.turnofacil.ui.settings.SettingsViewModel
 import com.example.turnofacil.ui.viewmodel.AgendarCitaViewModel
 import com.example.turnofacil.ui.viewmodel.ServiciosViewModel
 
@@ -26,6 +30,7 @@ import com.example.turnofacil.ui.viewmodel.ServiciosViewModel
 fun AppNavHost(
     navController: NavHostController,
     container: AppContainer,
+    windowSizeCategory: WindowSizeCategory = WindowSizeCategory.COMPACT,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -36,7 +41,7 @@ fun AppNavHost(
         composable(Routes.SERVICES) {
             val viewModel: ServiciosViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { ServiciosViewModel(container.servicioRepositorio) }
+                    initializer { ServiciosViewModel(container.serviceRepository) }
                 }
             )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,8 +66,8 @@ fun AppNavHost(
                 factory = viewModelFactory {
                     initializer {
                         AgendarCitaViewModel(
-                            container.servicioRepositorio,
-                            container.citaRepositorio,
+                            container.serviceRepository,
+                            container.appointmentRepository,
                             serviceId.takeIf { it > 0 }?.toString()
                         )
                     }
@@ -88,11 +93,20 @@ fun AppNavHost(
         }
 
         composable(Routes.AGENDA) {
+            val viewModel: AgendaViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        AgendaViewModel(container.appointmentRepository)
+                    }
+                }
+            )
             AgendaScreen(
+                viewModel = viewModel,
                 onVerDetalle = { appointmentId ->
                     val idLong = appointmentId.toLongOrNull() ?: 1L
                     navController.navigate(Routes.detail(idLong))
-                }
+                },
+                windowSizeCategory = windowSizeCategory
             )
         }
 
@@ -101,20 +115,48 @@ fun AppNavHost(
             arguments = listOf(navArgument("appointmentId") { type = NavType.LongType; defaultValue = 0L })
         ) { backStackEntry ->
             val appointmentId = backStackEntry.arguments?.getLong("appointmentId") ?: 0L
+            val viewModel: DetailViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        DetailViewModel(
+                            citaId = appointmentId.toString(),
+                            appointmentRepository = container.appointmentRepository,
+                            serviceRepository = container.serviceRepository
+                        )
+                    }
+                }
+            )
             DetailScreen(
-                citaIdParam = appointmentId.toString(),
+                viewModel = viewModel,
                 onVolver = { navController.popBackStack() }
             )
         }
 
         composable(Routes.ADMIN) {
+            val viewModel: ServiceAdminViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        ServiceAdminViewModel(container.serviceRepository)
+                    }
+                }
+            )
             ServiceAdminScreen(
+                viewModel = viewModel,
                 onVolver = { navController.popBackStack() }
             )
         }
 
         composable(Routes.SETTINGS) {
-            SettingsScreen()
+            val viewModel: SettingsViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        SettingsViewModel(container.settingsRepository)
+                    }
+                }
+            )
+            SettingsScreen(
+                viewModel = viewModel
+            )
         }
     }
 }

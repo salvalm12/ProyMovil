@@ -1,12 +1,8 @@
 package com.example.turnofacil.ui
 
-import app.cash.turbine.test
 import com.example.turnofacil.data.fake.FakeAppointmentRepository
 import com.example.turnofacil.data.fake.FakeServiceRepository
-import com.example.turnofacil.data.fake.FakeSettingsRepository
 import com.example.turnofacil.ui.viewmodel.AgendarCitaViewModel
-import com.example.turnofacil.ui.viewmodel.ServicioRepositorioDemo
-import com.example.turnofacil.ui.viewmodel.CitaRepositorioDemo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -24,8 +20,8 @@ import org.junit.Test
 class AgendarCitaViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val servicioRepo = ServicioRepositorioDemo()
-    private val citaRepo = CitaRepositorioDemo()
+    private val servicioRepo = FakeServiceRepository()
+    private val citaRepo = FakeAppointmentRepository(servicioRepo)
 
     @Before
     fun setUp() {

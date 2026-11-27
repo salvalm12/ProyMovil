@@ -18,7 +18,8 @@ import java.time.LocalTime
 class AppointmentRepositoryImpl(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val onLocalChange: () -> Unit = {}
 ) : AppointmentRepository {
 
     override fun observeByDate(date: LocalDate): Flow<List<Appointment>> =
@@ -68,7 +69,11 @@ class AppointmentRepositoryImpl(
             updatedAt = System.currentTimeMillis()
         )
 
-        return localDataSource.insertAppointment(newApp, SyncState.PENDING_CREATE)
+        val res = localDataSource.insertAppointment(newApp, SyncState.PENDING_CREATE)
+        if (res is Result.Success) {
+            onLocalChange()
+        }
+        return res
     }
 
     override suspend fun updateStatus(id: Long, status: AppointmentStatus): Result<Unit> {
@@ -78,6 +83,7 @@ class AppointmentRepositoryImpl(
             val rId = app.remoteId ?: app.id.toString()
             remoteDataSource.setStatus(rId, status)
         }
+        onLocalChange()
         return Result.Success(Unit)
     }
 
@@ -90,11 +96,17 @@ class AppointmentRepositoryImpl(
         }
 
         val updated = app.copy(date = date, time = time, updatedAt = System.currentTimeMillis())
-        return localDataSource.updateAppointment(updated, SyncState.PENDING_UPDATE)
+        val res = localDataSource.updateAppointment(updated, SyncState.PENDING_UPDATE)
+        if (res is Result.Success) {
+            onLocalChange()
+        }
+        return res
     }
 
     override suspend fun cancel(id: Long): Result<Unit> {
-        return updateStatus(id, AppointmentStatus.CANCELED)
+        val res = updateStatus(id, AppointmentStatus.CANCELED)
+        onLocalChange()
+        return res
     }
 
     override suspend fun sync(): Result<SyncSummary> {

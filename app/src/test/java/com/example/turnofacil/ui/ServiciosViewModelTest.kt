@@ -1,6 +1,6 @@
 package com.example.turnofacil.ui
 
-import com.example.turnofacil.ui.viewmodel.ServicioRepositorioDemo
+import com.example.turnofacil.data.fake.FakeServiceRepository
 import com.example.turnofacil.ui.viewmodel.ServiciosViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,7 +18,7 @@ import org.junit.Test
 class ServiciosViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val servicioRepo = ServicioRepositorioDemo()
+    private val servicioRepo = FakeServiceRepository()
 
     @Before
     fun setUp() {
@@ -36,6 +36,6 @@ class ServiciosViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
         val state = viewModel.uiState.value
         assertFalse(state.cargando)
-        assertTrue(state.servicios.size > 0)
+        assertTrue(state.servicios.isNotEmpty())
     }
 }

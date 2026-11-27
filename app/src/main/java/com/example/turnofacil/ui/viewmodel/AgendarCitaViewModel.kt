@@ -2,23 +2,27 @@ package com.example.turnofacil.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.turnofacil.data.repository.AppointmentRepository
+import com.example.turnofacil.data.repository.ServiceRepository
 import com.example.turnofacil.domain.model.Addon
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.AppointmentStatus
 import com.example.turnofacil.domain.model.AttentionType
+import com.example.turnofacil.domain.model.Result
 import com.example.turnofacil.domain.model.Service
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 
 class AgendarCitaViewModel(
-    private val servicioRepositorio: ServicioRepositorio,
-    private val citaRepositorio: CitaRepositorio,
+    private val serviceRepository: ServiceRepository,
+    private val appointmentRepository: AppointmentRepository,
     servicioIdInicial: String? = null,
 ) : ViewModel() {
 
@@ -32,9 +36,10 @@ class AgendarCitaViewModel(
     private fun cargarDatos(servicioIdInicial: String?) {
         viewModelScope.launch {
             combine(
-                servicioRepositorio.observarServicios(),
-                servicioRepositorio.observarAdicionales()
-            ) { servicios, adicionales ->
+                serviceRepository.observeActive(),
+                serviceRepository.observeAddons()
+            ) { servicios, addonsDomain ->
+                val adicionales = addonsDomain.map { Adicional(it.name, it.price) }
                 val activos = servicios.filter { it.active }
                 val seleccionado = if (!servicioIdInicial.isNullOrEmpty()) {
                     activos.firstOrNull { it.id.toString() == servicioIdInicial } ?: activos.firstOrNull()
@@ -122,26 +127,26 @@ class AgendarCitaViewModel(
                 LocalDate.now()
             }
             val time = try { LocalTime.parse(estadoActual.hora) } catch (e: Exception) { LocalTime.of(10, 0) }
-            val addons = estadoActual.adicionalesSeleccionados.map { Addon(name = it.nombre, price = it.precio) }
-            val totalPrice = servicio.price + addons.sumOf { it.price }
 
-            val nuevaCita = Appointment(
-                service = servicio,
-                addons = addons,
+            val addonList = serviceRepository.observeAddons().first()
+            val selectedAddonIds = addonList.filter { addon ->
+                estadoActual.adicionalesSeleccionados.any { it.nombre == addon.name }
+            }.map { it.id }.toSet()
+
+            val res = appointmentRepository.book(
+                serviceId = servicio.id,
                 customerName = estadoActual.nombreCliente.trim(),
                 attentionType = estadoActual.tipoAtencion,
+                addonIds = selectedAddonIds,
                 date = date,
-                time = time,
-                status = AppointmentStatus.PENDING,
-                totalPrice = totalPrice,
-                updatedAt = System.currentTimeMillis()
+                time = time
             )
 
-            when (citaRepositorio.agendar(nuevaCita)) {
-                ResultadoAgendar.Exito -> {
+            when (res) {
+                is Result.Success -> {
                     _uiState.update { it.copy(guardando = false, guardadoExitoso = true) }
                 }
-                ResultadoAgendar.HorarioOcupado -> {
+                is Result.Failure -> {
                     _uiState.update { it.copy(guardando = false, errorHorarioOcupado = true) }
                 }
             }

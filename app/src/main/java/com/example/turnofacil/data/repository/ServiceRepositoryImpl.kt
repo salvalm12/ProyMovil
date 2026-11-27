@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.Flow
 
 class ServiceRepositoryImpl(
     private val localDataSource: LocalDataSource,
-    private val remoteDataSource: RemoteDataSource
+    private val remoteDataSource: RemoteDataSource,
+    private val onLocalChange: () -> Unit = {}
 ) : ServiceRepository {
 
     override fun observeActive(): Flow<List<Service>> =
@@ -26,16 +27,19 @@ class ServiceRepositoryImpl(
 
     override suspend fun create(service: Service): Result<Long> {
         val id = localDataSource.saveService(service, SyncState.PENDING_CREATE)
+        onLocalChange()
         return Result.Success(id)
     }
 
     override suspend fun update(service: Service): Result<Unit> {
         localDataSource.saveService(service, SyncState.PENDING_UPDATE)
+        onLocalChange()
         return Result.Success(Unit)
     }
 
     override suspend fun deactivate(id: Long): Result<Unit> {
         localDataSource.deactivateService(id)
+        onLocalChange()
         return Result.Success(Unit)
     }
 

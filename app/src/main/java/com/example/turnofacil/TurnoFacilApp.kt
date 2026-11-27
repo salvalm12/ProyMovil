@@ -46,7 +46,8 @@ fun TurnoFacilApp() {
     ) {
         AppNavHost(
             navController = navController,
-            container = container
+            container = container,
+            windowSizeCategory = windowSizeCategory
         )
     }
 }

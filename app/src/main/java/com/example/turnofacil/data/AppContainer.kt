@@ -5,44 +5,64 @@ import androidx.room.Room
 import com.example.turnofacil.data.fake.FakeAppointmentRepository
 import com.example.turnofacil.data.fake.FakeServiceRepository
 import com.example.turnofacil.data.fake.FakeSettingsRepository
+import com.example.turnofacil.data.local.LocalDataSource
+import com.example.turnofacil.data.local.RoomLocalDataSource
+import com.example.turnofacil.data.local.SeedCallback
 import com.example.turnofacil.data.local.TurnoDatabase
 import com.example.turnofacil.data.prefs.SettingsRepositoryImpl
+import com.example.turnofacil.data.remote.NetworkModule
+import com.example.turnofacil.data.remote.RemoteDataSource
+import com.example.turnofacil.data.remote.RetrofitRemoteDataSource
 import com.example.turnofacil.data.repository.AppointmentRepository
-import com.example.turnofacil.data.repository.CitaRepositorioRoom
+import com.example.turnofacil.data.repository.AppointmentRepositoryImpl
 import com.example.turnofacil.data.repository.ServiceRepository
-import com.example.turnofacil.data.repository.ServicioRepositorioRoom
+import com.example.turnofacil.data.repository.ServiceRepositoryImpl
 import com.example.turnofacil.data.repository.SettingsRepository
-import com.example.turnofacil.ui.viewmodel.CitaRepositorio
-import com.example.turnofacil.ui.viewmodel.ServicioRepositorio
+import com.example.turnofacil.data.sync.ConnectivityObserver
+import com.example.turnofacil.data.sync.SyncScheduler
 
-class AppContainer(context: Context, val useFakes: Boolean = true) {
+class AppContainer(context: Context, val useFakes: Boolean = false) {
+
+    private val appContext = context.applicationContext
 
     val database: TurnoDatabase by lazy {
-        Room.databaseBuilder(
-            context.applicationContext,
-            TurnoDatabase::class.java,
-            "turnofacil.db"
-        ).build()
+        Room.databaseBuilder(appContext, TurnoDatabase::class.java, "turnofacil.db")
+            .addCallback(SeedCallback())
+            .build()
     }
 
     val settingsRepository: SettingsRepository by lazy {
-        if (useFakes) FakeSettingsRepository() else SettingsRepositoryImpl(context.applicationContext)
+        if (useFakes) FakeSettingsRepository() else SettingsRepositoryImpl(appContext)
+    }
+
+    val localDataSource: LocalDataSource by lazy {
+        RoomLocalDataSource(database)
+    }
+
+    val remoteDataSource: RemoteDataSource by lazy {
+        RetrofitRemoteDataSource(NetworkModule.api)
     }
 
     val serviceRepository: ServiceRepository by lazy {
-        FakeServiceRepository()
+        if (useFakes) FakeServiceRepository()
+        else ServiceRepositoryImpl(
+            localDataSource = localDataSource,
+            remoteDataSource = remoteDataSource,
+            onLocalChange = { SyncScheduler.scheduleSync(appContext) }
+        )
     }
 
     val appointmentRepository: AppointmentRepository by lazy {
-        FakeAppointmentRepository(serviceRepository, settingsRepository)
+        if (useFakes) FakeAppointmentRepository(serviceRepository, settingsRepository)
+        else AppointmentRepositoryImpl(
+            localDataSource = localDataSource,
+            remoteDataSource = remoteDataSource,
+            settingsRepository = settingsRepository,
+            onLocalChange = { SyncScheduler.scheduleSync(appContext) }
+        )
     }
 
-    // Adaptadores para ViewModels legacy o de transición
-    val servicioRepositorio: ServicioRepositorio by lazy {
-        ServicioRepositorioRoom(database)
-    }
-
-    val citaRepositorio: CitaRepositorio by lazy {
-        CitaRepositorioRoom(database)
+    val connectivityObserver: ConnectivityObserver by lazy {
+        ConnectivityObserver(appContext)
     }
 }

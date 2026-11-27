@@ -22,18 +22,20 @@ import java.time.LocalTime
 class FakeServiceRepository : ServiceRepository {
     private val services = MutableStateFlow<List<Service>>(
         listOf(
-            Service(id = 1, name = "Corte de cabello", price = 15.0, durationMin = 30),
-            Service(id = 2, name = "Corte + Barba", price = 25.0, durationMin = 45),
-            Service(id = 3, name = "Tinte / Color", price = 40.0, durationMin = 60),
-            Service(id = 4, name = "Perfilado de barba", price = 10.0, durationMin = 20)
+            Service(id = 1, name = "Corte de cabello", price = 150.0, durationMin = 30),
+            Service(id = 2, name = "Corte + Barba", price = 220.0, durationMin = 45),
+            Service(id = 3, name = "Diseño de ceja", price = 60.0, durationMin = 15),
+            Service(id = 4, name = "Tinte / Color", price = 380.0, durationMin = 60),
+            Service(id = 5, name = "Tratamiento capilar", price = 250.0, durationMin = 40)
         )
     )
 
     private val addons = MutableStateFlow<List<Addon>>(
         listOf(
-            Addon(id = 1, name = "Lavado premium", price = 5.0),
-            Addon(id = 2, name = "Tratamiento capilar", price = 8.0),
-            Addon(id = 3, name = "Bebida de cortesía", price = 0.0)
+            Addon(id = 1, name = "Lavado", price = 50.0),
+            Addon(id = 2, name = "Diseño de ceja", price = 60.0),
+            Addon(id = 3, name = "Tratamiento", price = 100.0),
+            Addon(id = 4, name = "Barba", price = 80.0)
         )
     )
 

@@ -27,6 +27,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,15 +41,19 @@ import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.AppointmentStatus
 import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.ui.components.EtiquetaEstado
+import com.example.turnofacil.ui.detail.DetailScreen
+import com.example.turnofacil.ui.navigation.WindowSizeCategory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgendaScreen(
     onVerDetalle: (String) -> Unit,
+    windowSizeCategory: WindowSizeCategory = WindowSizeCategory.COMPACT,
     modifier: Modifier = Modifier,
     viewModel: AgendaViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var citaSeleccionadaId by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -68,29 +75,83 @@ fun AgendaScreen(
                 onSeleccionarEstado = viewModel::filtrarPorEstado
             )
 
-            if (uiState.citas.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.agenda_vacia),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+            if (windowSizeCategory == WindowSizeCategory.COMPACT) {
+                if (uiState.citas.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.agenda_vacia),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(uiState.citas, key = { it.id }) { cita ->
+                            TarjetaCitaAgenda(
+                                cita = cita,
+                                onVerDetalle = onVerDetalle,
+                                onConfirmar = { viewModel.confirmarCita(cita.id.toString()) },
+                                onCancelar = { viewModel.cancelarCita(cita.id.toString()) }
+                            )
+                        }
+                    }
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(uiState.citas, key = { it.id }) { cita ->
-                        TarjetaCitaAgenda(
-                            cita = cita,
-                            onVerDetalle = onVerDetalle,
-                            onConfirmar = { viewModel.confirmarCita(cita.id.toString()) },
-                            onCancelar = { viewModel.cancelarCita(cita.id.toString()) }
-                        )
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (uiState.citas.isEmpty()) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.agenda_vacia),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(uiState.citas, key = { it.id }) { cita ->
+                                    TarjetaCitaAgenda(
+                                        cita = cita,
+                                        onVerDetalle = { idStr ->
+                                            citaSeleccionadaId = idStr
+                                        },
+                                        onConfirmar = { viewModel.confirmarCita(cita.id.toString()) },
+                                        onCancelar = { viewModel.cancelarCita(cita.id.toString()) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        val idParam = citaSeleccionadaId ?: uiState.citas.firstOrNull()?.id?.toString() ?: "0"
+                        if (idParam != "0") {
+                            DetailScreen(
+                                citaIdParam = idParam,
+                                onVolver = {}
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.agenda_vacia),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
                     }
                 }
             }
