@@ -8,7 +8,9 @@ interface SettingsRepository {
     fun observeLanguage(): Flow<String>            // es o en
     fun observeHours(): Flow<BusinessHours>
     fun observeLastSync(): Flow<Long?>
+    fun observeAutoSync(): Flow<Boolean>
     suspend fun setLanguage(code: String)
     suspend fun setHours(hours: BusinessHours)
     suspend fun setLastSync(epochMs: Long)
+    suspend fun setAutoSync(enabled: Boolean)
 }

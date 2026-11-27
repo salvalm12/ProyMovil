@@ -1,70 +1,82 @@
 package com.example.turnofacil.ui.agenda
 
-/** ViewModel que gestiona la agenda de citas y filtrado temporal. */
+/** ViewModel que gestiona la agenda de citas: fecha, filtro por estado y estado de sincronización. */
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.turnofacil.data.fake.FakeAppointmentRepository
 import com.example.turnofacil.data.repository.AppointmentRepository
 import com.example.turnofacil.domain.model.AppointmentStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+/**
+ * @param isOnline flujo de conectividad (ConnectivityObserver.isConnected en la app real).
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 class AgendaViewModel(
-    private val appointmentRepository: AppointmentRepository = FakeAppointmentRepository()
+    private val appointmentRepository: AppointmentRepository,
+    isOnline: Flow<Boolean>,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AgendaUiState())
-    val uiState: StateFlow<AgendaUiState> = _uiState.asStateFlow()
+    private val fecha = MutableStateFlow(LocalDate.now())
+    private val filtro = MutableStateFlow<AppointmentStatus?>(null)
 
-    init {
-        observarAgenda()
-    }
+    // Cada vez que cambia la fecha se cancela la consulta anterior (flatMapLatest)
+    // y se observa la nueva directamente desde Room.
+    private val citasDelDia = fecha.flatMapLatest { appointmentRepository.observeByDate(it) }
 
-    private fun observarAgenda() {
-        viewModelScope.launch {
-            val date = LocalDate.now()
-            appointmentRepository.observeByDate(date).collect { todasLasCitas ->
-                val filtroEstado = _uiState.value.estadoFiltro
-                val citasFiltradas = todasLasCitas
-                    .filter { cita -> filtroEstado == null || cita.status == filtroEstado }
-                    .sortedBy { it.time }
-
-                _uiState.update { current ->
-                    current.copy(
-                        citas = citasFiltradas,
-                        isLoading = false
-                    )
-                }
-            }
-        }
-    }
+    val uiState: StateFlow<AgendaUiState> = combine(
+        citasDelDia,
+        fecha,
+        filtro,
+        isOnline,
+        appointmentRepository.observePendingSyncCount(),
+    ) { citas, dia, estado, online, pendientes ->
+        AgendaUiState(
+            citas = citas
+                .filter { estado == null || it.status == estado }
+                .sortedBy { it.time },
+            fecha = dia,
+            estadoFiltro = estado,
+            conectado = online,
+            cambiosPendientes = pendientes,
+            isLoading = false,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState())
 
     fun filtrarPorEstado(estado: AppointmentStatus?) {
-        _uiState.update { it.copy(estadoFiltro = estado) }
-        observarAgenda()
+        filtro.value = estado
     }
 
-    fun seleccionarFecha(fecha: String) {
-        _uiState.update { it.copy(fechaFiltro = fecha) }
-        observarAgenda()
+    fun seleccionarFecha(nuevaFecha: LocalDate) {
+        fecha.value = nuevaFecha
     }
 
-    fun confirmarCita(citaId: String) {
+    fun diaAnterior() {
+        fecha.value = fecha.value.minusDays(1)
+    }
+
+    fun diaSiguiente() {
+        fecha.value = fecha.value.plusDays(1)
+    }
+
+    fun confirmarCita(citaId: Long) {
         viewModelScope.launch {
-            val idLong = citaId.toLongOrNull() ?: return@launch
-            appointmentRepository.updateStatus(idLong, AppointmentStatus.CONFIRMED)
+            appointmentRepository.updateStatus(citaId, AppointmentStatus.CONFIRMED)
         }
     }
 
-    fun cancelarCita(citaId: String) {
+    fun cancelarCita(citaId: Long) {
         viewModelScope.launch {
-            val idLong = citaId.toLongOrNull() ?: return@launch
-            appointmentRepository.cancel(idLong)
+            appointmentRepository.cancel(citaId)
         }
     }
 }

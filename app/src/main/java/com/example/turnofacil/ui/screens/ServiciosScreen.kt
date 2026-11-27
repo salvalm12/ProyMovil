@@ -94,13 +94,13 @@ fun ServiciosScreen(
                         }
                     }
 
-                    uiState.error != null -> {
+                    uiState.hayError -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = uiState.error,
+                                text = stringResource(R.string.servicios_error_cargar),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyLarge,
                             )

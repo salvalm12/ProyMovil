@@ -17,6 +17,12 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalTime
 
+/**
+ * Reglas de negocio de las citas:
+ * - nombre obligatorio, hora dentro del horario de atención y horario libre;
+ * - total = precio del servicio + adicionales;
+ * - toda cita nueva nace PENDING y se guarda primero en Room (offline-first).
+ */
 class AppointmentRepositoryImpl(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource,
@@ -30,8 +36,16 @@ class AppointmentRepositoryImpl(
     override fun observe(id: Long): Flow<Appointment?> =
         localDataSource.observeAppointment(id)
 
+    override fun observePendingSyncCount(): Flow<Int> =
+        localDataSource.observePendingSyncCount()
+
     override suspend fun isSlotFree(date: LocalDate, time: LocalTime, ignoreId: Long): Boolean {
         return localDataSource.countActiveAt(date, time, ignoreId) == 0
+    }
+
+    private suspend fun isWithinBusinessHours(time: LocalTime): Boolean {
+        val hours = settingsRepository.observeHours().first()
+        return !time.isBefore(hours.open) && !time.isAfter(hours.close)
     }
 
     override suspend fun book(
@@ -43,15 +57,8 @@ class AppointmentRepositoryImpl(
         time: LocalTime
     ): Result<Long> {
         if (customerName.isBlank()) return Result.Failure(AppError.INVALID_NAME)
-
-        val hours = settingsRepository.observeHours().first()
-        if (time.isBefore(hours.open) || time.isAfter(hours.close)) {
-            return Result.Failure(AppError.OUTSIDE_HOURS)
-        }
-
-        if (!isSlotFree(date, time)) {
-            return Result.Failure(AppError.SLOT_TAKEN)
-        }
+        if (!isWithinBusinessHours(time)) return Result.Failure(AppError.OUTSIDE_HOURS)
+        if (!isSlotFree(date, time)) return Result.Failure(AppError.SLOT_TAKEN)
 
         val service = localDataSource.observeService(serviceId).first()
             ?: return Result.Failure(AppError.NOT_FOUND)
@@ -62,7 +69,7 @@ class AppointmentRepositoryImpl(
         val newApp = Appointment(
             service = service,
             addons = addons,
-            customerName = customerName,
+            customerName = customerName.trim(),
             attentionType = attentionType,
             date = date,
             time = time,
@@ -71,20 +78,16 @@ class AppointmentRepositoryImpl(
             updatedAt = System.currentTimeMillis()
         )
 
+        // insertAppointment vuelve a verificar el horario dentro de una transacción.
         val res = localDataSource.insertAppointment(newApp, SyncState.PENDING_CREATE)
-        if (res is Result.Success) {
-            onLocalChange()
-        }
+        if (res is Result.Success) onLocalChange()
         return res
     }
 
     override suspend fun updateStatus(id: Long, status: AppointmentStatus): Result<Unit> {
+        localDataSource.observeAppointment(id).first() ?: return Result.Failure(AppError.NOT_FOUND)
+        // Solo local: el DAO marca la fila como PENDING_UPDATE y el SyncWorker la sube.
         localDataSource.updateStatus(id, status)
-        val app = localDataSource.observeAppointment(id).first()
-        if (app != null) {
-            val rId = app.remoteId ?: app.id.toString()
-            remoteDataSource.setStatus(rId, status)
-        }
         onLocalChange()
         return Result.Success(Unit)
     }
@@ -93,57 +96,58 @@ class AppointmentRepositoryImpl(
         val app = localDataSource.observeAppointment(id).first()
             ?: return Result.Failure(AppError.NOT_FOUND)
 
-        if (!isSlotFree(date, time, ignoreId = id)) {
-            return Result.Failure(AppError.SLOT_TAKEN)
-        }
+        if (!isWithinBusinessHours(time)) return Result.Failure(AppError.OUTSIDE_HOURS)
+        if (!isSlotFree(date, time, ignoreId = id)) return Result.Failure(AppError.SLOT_TAKEN)
 
         val updated = app.copy(date = date, time = time, updatedAt = System.currentTimeMillis())
-        val res = localDataSource.updateAppointment(updated, SyncState.PENDING_UPDATE)
-        if (res is Result.Success) {
-            onLocalChange()
-        }
+        val state = if (app.remoteId == null) SyncState.PENDING_CREATE else SyncState.PENDING_UPDATE
+        val res = localDataSource.updateAppointment(updated, state)
+        if (res is Result.Success) onLocalChange()
         return res
     }
 
-    override suspend fun cancel(id: Long): Result<Unit> {
-        val res = updateStatus(id, AppointmentStatus.CANCELED)
-        onLocalChange()
-        return res
-    }
+    /** Cancelar libera el horario: countActiveAt solo cuenta citas PENDING o CONFIRMED. */
+    override suspend fun cancel(id: Long): Result<Unit> =
+        updateStatus(id, AppointmentStatus.CANCELED)
 
     override suspend fun sync(): Result<SyncSummary> {
         var sent = 0
-        var received = 0
+        var failed = 0
 
-        val pending = localDataSource.pendingAppointments()
-        for ((app, state) in pending) {
-            when (state) {
-                SyncState.PENDING_CREATE -> {
-                    val result = remoteDataSource.createAppointment(app)
-                    if (result is Result.Success) {
-                        localDataSource.markSynced(SyncTable.APPOINTMENT, app.id, result.value)
-                        sent++
-                    }
+        // 1) Subir cambios locales pendientes.
+        for ((app, state) in localDataSource.pendingAppointments()) {
+            val remoteId = app.remoteId
+            val result: Result<String> = when {
+                state == SyncState.SYNCED -> continue
+                // Nunca llegó al servidor (aunque luego se haya editado): se crea.
+                remoteId == null -> remoteDataSource.createAppointment(app)
+                else -> when (val r = remoteDataSource.updateAppointment(app)) {
+                    is Result.Success -> Result.Success(remoteId)
+                    is Result.Failure -> r
                 }
-                SyncState.PENDING_UPDATE, SyncState.PENDING_DELETE -> {
-                    val result = remoteDataSource.updateAppointment(app)
-                    if (result is Result.Success) {
-                        localDataSource.markSynced(SyncTable.APPOINTMENT, app.id, app.remoteId ?: app.id.toString())
-                        sent++
-                    }
+            }
+            when (result) {
+                is Result.Success -> {
+                    localDataSource.markSynced(SyncTable.APPOINTMENT, app.id, result.value)
+                    sent++
                 }
-                else -> {}
+                is Result.Failure -> failed++
             }
         }
 
+        // 2) Bajar cambios remotos desde la última sincronización (servicios + citas).
         val lastSync = settingsRepository.observeLastSync().first() ?: 0L
-        val changes = remoteDataSource.changesSince(lastSync)
-        if (changes is Result.Success) {
-            localDataSource.applyRemote(changes.value)
-            settingsRepository.setLastSync(changes.value.serverTime)
-            received = changes.value.appointments.size
+        var received = 0
+        when (val changes = remoteDataSource.changesSince(lastSync)) {
+            is Result.Success -> {
+                localDataSource.applyRemote(changes.value)
+                settingsRepository.setLastSync(changes.value.serverTime)
+                received = changes.value.appointments.size + changes.value.services.size
+            }
+            is Result.Failure -> return Result.Failure(changes.error)
         }
 
-        return Result.Success(SyncSummary(sent, received))
+        return if (failed == 0) Result.Success(SyncSummary(sent, received))
+        else Result.Failure(AppError.NETWORK)
     }
 }

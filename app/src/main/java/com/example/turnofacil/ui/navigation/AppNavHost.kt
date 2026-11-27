@@ -1,6 +1,6 @@
 package com.example.turnofacil.ui.navigation
 
-/** Host de navegación principal que define las rutas y pantallas de la app. */
+/** Host de navegación principal: define las rutas y crea cada ViewModel con sus repositorios. */
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +28,11 @@ import com.example.turnofacil.ui.settings.SettingsViewModel
 import com.example.turnofacil.ui.viewmodel.AgendarCitaViewModel
 import com.example.turnofacil.ui.viewmodel.ServiciosViewModel
 
+/**
+ * Inyección de dependencias manual: cada `composable(...)` crea su ViewModel con
+ * `viewModelFactory { initializer { ... } }` pasando los repositorios del [AppContainer].
+ * Así la cadena queda: Application → AppContainer → Activity → Compose → ViewModel → Repository.
+ */
 @Composable
 fun AppNavHost(
     navController: NavHostController,
@@ -50,12 +55,10 @@ fun AppNavHost(
             ServiciosScreen(
                 uiState = uiState,
                 onAgendar = { serviceId ->
-                    val idLong = serviceId?.toLongOrNull() ?: 1L
-                    navController.navigate(Routes.booking(idLong))
+                    // 0 = sin servicio preseleccionado (se toma el primero del catálogo).
+                    navController.navigate(Routes.booking(serviceId?.toLongOrNull() ?: 0L))
                 },
-                onAdminServicios = {
-                    navController.navigate(Routes.ADMIN)
-                }
+                onAdminServicios = { navController.navigate(Routes.ADMIN) }
             )
         }
 
@@ -68,9 +71,10 @@ fun AppNavHost(
                 factory = viewModelFactory {
                     initializer {
                         AgendarCitaViewModel(
-                            container.serviceRepository,
-                            container.appointmentRepository,
-                            serviceId.takeIf { it > 0 }?.toString()
+                            serviceRepository = container.serviceRepository,
+                            appointmentRepository = container.appointmentRepository,
+                            settingsRepository = container.settingsRepository,
+                            servicioIdInicial = serviceId.takeIf { it > 0 },
                         )
                     }
                 }
@@ -83,14 +87,18 @@ fun AppNavHost(
                 onNombreChange = viewModel::onNombreChange,
                 onTipoAtencionChange = viewModel::onTipoAtencionChange,
                 onAdicionalToggle = viewModel::onAdicionalToggle,
+                onFechaChange = viewModel::onFechaChange,
                 onHoraChange = viewModel::onHoraChange,
-                onConfirmar = {
-                    viewModel.enviar()
+                onConfirmar = viewModel::enviar,
+                // Solo se llama cuando la cita ya se guardó (guardadoExitoso = true).
+                onGuardado = {
                     navController.navigate(Routes.AGENDA) {
                         popUpTo(Routes.SERVICES)
+                        launchSingleTop = true
                     }
                 },
-                onVolver = { navController.popBackStack() }
+                onVolver = { navController.popBackStack() },
+                windowSizeCategory = windowSizeCategory,
             )
         }
 
@@ -98,17 +106,21 @@ fun AppNavHost(
             val viewModel: AgendaViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer {
-                        AgendaViewModel(container.appointmentRepository)
+                        AgendaViewModel(
+                            appointmentRepository = container.appointmentRepository,
+                            isOnline = container.connectivityObserver.isConnected,
+                        )
                     }
                 }
             )
             AgendaScreen(
                 viewModel = viewModel,
-                onVerDetalle = { appointmentId ->
-                    val idLong = appointmentId.toLongOrNull() ?: 1L
-                    navController.navigate(Routes.detail(idLong))
+                onVerDetalle = { appointmentId -> navController.navigate(Routes.detail(appointmentId)) },
+                // Panel derecho en tablet: mismo DetailScreen, con repositorios reales.
+                panelDetalle = { appointmentId ->
+                    DetalleCita(appointmentId = appointmentId, container = container, onVolver = null)
                 },
-                windowSizeCategory = windowSizeCategory
+                windowSizeCategory = windowSizeCategory,
             )
         }
 
@@ -117,29 +129,17 @@ fun AppNavHost(
             arguments = listOf(navArgument("appointmentId") { type = NavType.LongType; defaultValue = 0L })
         ) { backStackEntry ->
             val appointmentId = backStackEntry.arguments?.getLong("appointmentId") ?: 0L
-            val viewModel: DetailViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer {
-                        DetailViewModel(
-                            citaId = appointmentId.toString(),
-                            appointmentRepository = container.appointmentRepository,
-                            serviceRepository = container.serviceRepository
-                        )
-                    }
-                }
-            )
-            DetailScreen(
-                viewModel = viewModel,
-                onVolver = { navController.popBackStack() }
+            DetalleCita(
+                appointmentId = appointmentId,
+                container = container,
+                onVolver = { navController.popBackStack() },
             )
         }
 
         composable(Routes.ADMIN) {
             val viewModel: ServiceAdminViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer {
-                        ServiceAdminViewModel(container.serviceRepository)
-                    }
+                    initializer { ServiceAdminViewModel(container.serviceRepository) }
                 }
             )
             ServiceAdminScreen(
@@ -151,14 +151,30 @@ fun AppNavHost(
         composable(Routes.SETTINGS) {
             val viewModel: SettingsViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer {
-                        SettingsViewModel(container.settingsRepository)
-                    }
+                    initializer { SettingsViewModel(container.settingsRepository) }
                 }
             )
-            SettingsScreen(
-                viewModel = viewModel
-            )
+            SettingsScreen(viewModel = viewModel)
         }
     }
+}
+
+/**
+ * Detalle de cita reutilizable (pantalla completa en teléfono o panel en tablet).
+ * La `key` incluye el id para que cada cita tenga su propio DetailViewModel; sin ella,
+ * al tocar otra cita en el panel se seguiría mostrando la primera.
+ */
+@Composable
+private fun DetalleCita(
+    appointmentId: Long,
+    container: AppContainer,
+    onVolver: (() -> Unit)?,
+) {
+    val viewModel: DetailViewModel = viewModel(
+        key = "detail-$appointmentId",
+        factory = viewModelFactory {
+            initializer { DetailViewModel(appointmentId, container.appointmentRepository) }
+        }
+    )
+    DetailScreen(viewModel = viewModel, onVolver = onVolver)
 }

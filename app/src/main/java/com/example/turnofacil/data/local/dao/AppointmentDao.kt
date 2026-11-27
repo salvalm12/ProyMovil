@@ -75,6 +75,14 @@ interface AppointmentDao {
     suspend fun getById(id: Long): AppointmentWithDetails?
 
     @Transaction
+    @Query("SELECT * FROM appointment WHERE remote_id = :remoteId LIMIT 1")
+    suspend fun getByRemoteId(remoteId: String): AppointmentWithDetails?
+
+    /** Citas con cambios locales que aún no se suben al servidor (indicador de la Agenda). */
+    @Query("SELECT COUNT(*) FROM appointment WHERE sync_state != 'SYNCED'")
+    fun observePendingCount(): Flow<Int>
+
+    @Transaction
     @Query("SELECT * FROM appointment WHERE sync_state != 'SYNCED'")
     suspend fun getPendingSync(): List<AppointmentWithDetails>
 

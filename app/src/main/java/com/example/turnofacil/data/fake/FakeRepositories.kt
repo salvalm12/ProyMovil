@@ -43,6 +43,8 @@ class FakeServiceRepository : ServiceRepository {
     override fun observeActive(): Flow<List<Service>> =
         services.map { list -> list.filter { it.active } }
 
+    override fun observeAll(): Flow<List<Service>> = services
+
     override fun observe(id: Long): Flow<Service?> =
         services.map { list -> list.find { it.id == id } }
 
@@ -81,6 +83,8 @@ class FakeAppointmentRepository(
     override fun observe(id: Long): Flow<Appointment?> =
         appointments.map { list -> list.find { it.id == id } }
 
+    override fun observePendingSyncCount(): Flow<Int> = MutableStateFlow(0)
+
     override suspend fun isSlotFree(date: LocalDate, time: LocalTime, ignoreId: Long): Boolean {
         return appointments.value.none {
             it.id != ignoreId &&
@@ -99,6 +103,11 @@ class FakeAppointmentRepository(
         time: LocalTime
     ): Result<Long> {
         if (customerName.isBlank()) return Result.Failure(AppError.INVALID_NAME)
+
+        val hours = settingsRepository.observeHours().first()
+        if (time.isBefore(hours.open) || time.isAfter(hours.close)) {
+            return Result.Failure(AppError.OUTSIDE_HOURS)
+        }
 
         val activeServices = serviceRepository.observeActive().first()
         val service = activeServices.find { it.id == serviceId }
@@ -154,12 +163,15 @@ class FakeSettingsRepository : SettingsRepository {
     private val language = MutableStateFlow("es")
     private val hours = MutableStateFlow(BusinessHours())
     private val lastSync = MutableStateFlow<Long?>(null)
+    private val autoSync = MutableStateFlow(true)
 
     override fun observeLanguage(): Flow<String> = language
     override fun observeHours(): Flow<BusinessHours> = hours
     override fun observeLastSync(): Flow<Long?> = lastSync
+    override fun observeAutoSync(): Flow<Boolean> = autoSync
 
     override suspend fun setLanguage(code: String) { language.value = code }
     override suspend fun setHours(hours: BusinessHours) { this.hours.value = hours }
     override suspend fun setLastSync(epochMs: Long) { lastSync.value = epochMs }
+    override suspend fun setAutoSync(enabled: Boolean) { autoSync.value = enabled }
 }

@@ -14,6 +14,8 @@ import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.domain.model.SyncState
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -70,5 +72,25 @@ class RepositoriosRoomTest {
 
         val res2 = localDataSource.insertAppointment(app, SyncState.PENDING_CREATE)
         assertTrue(res2 is Result.Failure)
+    }
+
+    @Test(timeout = 5_000)
+    fun bajaLogica_conserva_el_servicio_y_lo_marca_para_actualizar() = runBlocking {
+        val id = db.serviceDao().insert(
+            com.example.turnofacil.data.local.entity.ServiceEntity(
+                remoteId = "srv-99",
+                name = "Tinte",
+                price = 380.0,
+                durationMin = 60,
+                syncState = SyncState.SYNCED
+            )
+        )
+
+        localDataSource.deactivateService(id)
+
+        val guardado = db.serviceDao().getById(id)
+        assertFalse(guardado!!.active)
+        // Antes se guardaba 'PENDIENTE' y Room lo leía como PENDING_CREATE (se duplicaba en el servidor).
+        assertEquals(SyncState.PENDING_UPDATE, guardado.syncState)
     }
 }

@@ -1,90 +1,75 @@
 @startuml
 skinparam packageStyle rect
+title Diagrama de paquetes — TurnoFácil (com.example.turnofacil)
 
 package "com.example.turnofacil" {
-  package "app" {
-    [TurnoFacilApplication]
-    [AppContainer]
-    [MainActivity]
-  }
+  [TurnoFacilApplication]
+  [MainActivity]
+  [TurnoFacilApp]
 
-  package "domain" {
-    package "model" {
-      [Service]
-      [Appointment]
-      [Addon]
-      [Result]
-      [AppError]
-      [Enums]
-    }
-    package "repository" {
-      [ServiceRepository]
-      [AppointmentRepository]
-      [SettingsRepository]
-    }
+  package "domain.model" {
+    [Service / Appointment / Addon]
+    [Result / AppError / Enums]
   }
 
   package "data" {
+    [AppContainer]
+    package "repository" {
+      [ServiceRepository / AppointmentRepository / SettingsRepository]
+      [ServiceRepositoryImpl / AppointmentRepositoryImpl]
+    }
     package "local" {
       [TurnoDatabase]
       [RoomLocalDataSource]
-      [DAOs & Entities]
+      [dao / entity / relation / mapper]
     }
     package "remote" {
       [NetworkModule]
       [TurnoApi]
       [RetrofitRemoteDataSource]
-    }
-    package "repository impl" {
-      [ServiceRepositoryImpl]
-      [AppointmentRepositoryImpl]
+      [dto / mapper]
     }
     package "prefs" {
-      [SettingsRepositoryImpl]
+      [SettingsRepositoryImpl / PreferenciasApp]
     }
     package "sync" {
-      [SyncWorker]
-      [SyncScheduler]
-      [ConnectivityObserver]
+      [SyncWorker / SyncScheduler / ConnectivityObserver]
+    }
+    package "fake" {
+      [FakeRepositories]
     }
   }
 
   package "ui" {
     package "navigation" {
-      [Routes]
-      [AppNavHost]
-      [AdaptiveNavigation]
+      [Routes / AppNavHost / AdaptiveNavigation]
     }
-    package "services" {
-      [ServiciosScreen]
-    }
-    package "booking" {
-      [AgendarCitaScreen]
-      [AgendarCitaViewModel]
+    package "screens + viewmodel" {
+      [ServiciosScreen / ServiciosViewModel]
+      [AgendarCitaScreen / AgendarCitaViewModel]
     }
     package "agenda" {
-      [AgendaScreen]
-      [AgendaViewModel]
+      [AgendaScreen / AgendaViewModel]
     }
     package "detail" {
-      [DetailScreen]
-      [DetailViewModel]
+      [DetailScreen / DetailViewModel]
     }
     package "admin" {
-      [ServiceAdminScreen]
-      [ServiceAdminViewModel]
+      [ServiceAdminScreen / ServiceAdminViewModel]
     }
     package "settings" {
-      [SettingsScreen]
-      [SettingsViewModel]
+      [SettingsScreen / SettingsViewModel]
+    }
+    package "components + theme" {
+      [Componentes / TurnoFacilTheme]
     }
   }
 }
 
-app --> domain
-app --> data
-app --> ui
-ui --> domain
-data --> domain
+[TurnoFacilApplication] ..> [AppContainer] : crea
+[MainActivity] ..> [TurnoFacilApp] : setContent
+ui ..> data : usa interfaces de repository
+ui ..> domain.model
+data ..> domain.model
 
 @enduml

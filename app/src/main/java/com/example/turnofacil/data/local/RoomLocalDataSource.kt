@@ -16,6 +16,7 @@ import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.domain.model.SyncState
 import com.example.turnofacil.domain.model.SyncTable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -32,6 +33,9 @@ class RoomLocalDataSource(
     override fun observeActiveServices(): Flow<List<Service>> =
         serviceDao.observeActive().map { list -> list.map { it.toDomain() } }
 
+    override fun observeAllServices(): Flow<List<Service>> =
+        serviceDao.observeAll().map { list -> list.map { it.toDomain() } }
+
     override fun observeService(id: Long): Flow<Service?> =
         serviceDao.observeAll().map { list -> list.find { it.id == id }?.toDomain() }
 
@@ -43,6 +47,9 @@ class RoomLocalDataSource(
 
     override fun observeAppointment(id: Long): Flow<Appointment?> =
         appointmentDao.observeById(id).map { it?.toDomain() }
+
+    override fun observePendingSyncCount(): Flow<Int> =
+        combine(serviceDao.observePendingCount(), appointmentDao.observePendingCount()) { s, a -> s + a }
 
     override suspend fun countActiveAt(date: LocalDate, time: LocalTime, ignoreId: Long): Int =
         appointmentDao.countActiveAt(date, time, ignoreId)
@@ -126,36 +133,44 @@ class RoomLocalDataSource(
 
     override suspend fun applyRemote(changes: RemoteChanges) {
         database.withTransaction {
+            // Servicios: se buscan SOLO por remote_id (el id del servidor no es el id local).
             for (service in changes.services) {
-                val local = service.remoteId?.let { serviceDao.getByRemoteId(it) } ?: serviceDao.getById(service.id)
+                val remoteId = service.remoteId ?: continue
+                val local = serviceDao.getByRemoteId(remoteId)
+                // Si hay un cambio local pendiente, no se pisa (se subirá en la próxima sync).
+                if (local != null && local.syncState != SyncState.SYNCED) continue
                 if (local == null || local.updatedAt < service.updatedAt) {
                     val entity = service.toEntity(SyncState.SYNCED).copy(
                         id = local?.id ?: 0L,
-                        remoteId = service.remoteId
+                        remoteId = remoteId
                     )
                     if (entity.id == 0L) serviceDao.insert(entity) else serviceDao.update(entity)
                 }
             }
 
+            // Citas: last-write-wins comparando updated_at.
             for (app in changes.appointments) {
-                val localWithDetails = app.remoteId?.let { rId ->
-                    appointmentDao.getPendingSync().find { it.appointment.remoteId == rId }
-                } ?: appointmentDao.getById(app.id)
-
-                val local = localWithDetails?.appointment
+                val remoteId = app.remoteId ?: continue
+                val local = appointmentDao.getByRemoteId(remoteId)?.appointment
+                if (local != null && local.syncState != SyncState.SYNCED) continue
                 if (local == null || local.updatedAt < app.updatedAt) {
-                    val serviceId = serviceDao.getByRemoteId(app.service.remoteId ?: "")?.id
-                        ?: app.service.id
+                    val serviceId = app.service.remoteId?.let { serviceDao.getByRemoteId(it)?.id }
+                        ?: continue // servicio desconocido: se espera a la siguiente sincronización
                     val entity = app.toEntity(SyncState.SYNCED).copy(
                         id = local?.id ?: 0L,
                         serviceId = serviceId,
-                        remoteId = app.remoteId
+                        remoteId = remoteId
                     )
-                    val id = appointmentDao.insert(entity)
-                    if (app.addons.isNotEmpty()) {
-                        appointmentDao.deleteAddonCrossRefs(id)
-                        val refs = app.addons.map { AppointmentAddonCrossRef(appointmentId = id, addonId = it.id) }
-                        appointmentDao.insertAddonCrossRefs(refs)
+                    val id = if (entity.id == 0L) appointmentDao.insert(entity) else {
+                        appointmentDao.insert(entity)
+                        entity.id
+                    }
+                    appointmentDao.deleteAddonCrossRefs(id)
+                    val addonIds = app.addons.mapNotNull { addon -> addonDao.getById(addon.id)?.id }
+                    if (addonIds.isNotEmpty()) {
+                        appointmentDao.insertAddonCrossRefs(
+                            addonIds.map { AppointmentAddonCrossRef(appointmentId = id, addonId = it) }
+                        )
                     }
                 }
             }

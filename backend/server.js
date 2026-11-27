@@ -6,7 +6,8 @@ const app = express();
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
-const DB_FILE = path.join(__dirname, 'database.json');
+// DATA_DIR permite guardar el archivo en un disco persistente de la nube (p. ej. /var/data en Render).
+const DB_FILE = path.join(process.env.DATA_DIR || __dirname, 'database.json');
 
 const initialServices = [
   { id: 1, remote_id: "srv-1", name: "Corte de cabello", price: 150.0, duration_min: 30, active: true, updated_at: Date.now() },
@@ -44,6 +45,15 @@ function saveDatabase() {
 
 loadDatabase();
 
+const nextId = (list) => list.reduce((max, item) => Math.max(max, item.id || 0), 0) + 1;
+const findByIdOrRemote = (list, id) => list.find(x => x.remote_id === id || String(x.id) === id);
+const isActive = (a) => a.status === 'PENDING' || a.status === 'CONFIRMED';
+
+// GET / — verificación de salud (la usan Render/Railway para saber si el servicio está vivo)
+app.get('/', (req, res) => {
+  res.json({ name: 'TurnoFacil API', status: 'ok', server_time: Date.now() });
+});
+
 // GET /services
 app.get('/services', (req, res) => {
   res.json(db.services.filter(s => s.active));
@@ -52,8 +62,11 @@ app.get('/services', (req, res) => {
 // POST /services
 app.post('/services', (req, res) => {
   const { name, price, duration_min } = req.body;
+  if (!name || !(price > 0) || !(duration_min > 0)) {
+    return res.status(400).json({ error: 'name, price and duration_min are required' });
+  }
   const newService = {
-    id: db.services.length + 1,
+    id: nextId(db.services),
     remote_id: `srv-${Date.now()}`,
     name,
     price,
@@ -68,17 +81,23 @@ app.post('/services', (req, res) => {
 
 // PUT /services/:id
 app.put('/services/:id', (req, res) => {
-  const service = db.services.find(s => s.remote_id === req.params.id || s.id.toString() === req.params.id);
+  const service = findByIdOrRemote(db.services, req.params.id);
   if (!service) return res.status(404).json({ error: 'Service not found' });
 
-  Object.assign(service, req.body, { updated_at: Date.now() });
+  // Solo campos editables: nunca se sobrescriben id ni remote_id con los del cliente.
+  const { name, price, duration_min, active } = req.body;
+  if (name !== undefined) service.name = name;
+  if (price !== undefined) service.price = price;
+  if (duration_min !== undefined) service.duration_min = duration_min;
+  if (active !== undefined) service.active = active;
+  service.updated_at = Date.now();
   saveDatabase();
   res.json(service);
 });
 
 // DELETE /services/:id
 app.delete('/services/:id', (req, res) => {
-  const service = db.services.find(s => s.remote_id === req.params.id || s.id.toString() === req.params.id);
+  const service = findByIdOrRemote(db.services, req.params.id);
   if (!service) return res.status(404).json({ error: 'Service not found' });
 
   service.active = false;
@@ -98,7 +117,7 @@ app.get('/appointments', (req, res) => {
 
 // GET /appointments/:id
 app.get('/appointments/:id', (req, res) => {
-  const appt = db.appointments.find(a => a.remote_id === req.params.id || a.id.toString() === req.params.id);
+  const appt = findByIdOrRemote(db.appointments, req.params.id);
   if (!appt) return res.status(404).json({ error: 'Appointment not found' });
   res.json(appt);
 });
@@ -107,13 +126,17 @@ app.get('/appointments/:id', (req, res) => {
 app.post('/appointments', (req, res) => {
   const { service, addons, customer_name, attention_type, date, time, total_price } = req.body;
 
-  const busy = db.appointments.some(a => a.date === date && a.time === time && (a.status === 'PENDING' || a.status === 'CONFIRMED'));
+  if (!service || !customer_name || !date || !time) {
+    return res.status(400).json({ error: 'service, customer_name, date and time are required' });
+  }
+
+  const busy = db.appointments.some(a => a.date === date && a.time === time && isActive(a));
   if (busy) {
     return res.status(409).json({ error: 'Slot taken' });
   }
 
   const newApp = {
-    id: db.appointments.length + 1,
+    id: nextId(db.appointments),
     remote_id: `apt-${Date.now()}`,
     service,
     addons: addons || [],
@@ -132,24 +155,39 @@ app.post('/appointments', (req, res) => {
 
 // PUT /appointments/:id
 app.put('/appointments/:id', (req, res) => {
-  const appt = db.appointments.find(a => a.remote_id === req.params.id || a.id.toString() === req.params.id);
+  const appt = findByIdOrRemote(db.appointments, req.params.id);
   if (!appt) return res.status(404).json({ error: 'Appointment not found' });
 
-  const { date, time } = req.body;
-  if (date && time) {
-    const busy = db.appointments.some(a => a.remote_id !== req.params.id && a.date === date && a.time === time && (a.status === 'PENDING' || a.status === 'CONFIRMED'));
+  const { date, time, status, customer_name, attention_type, addons, total_price } = req.body;
+  const newDate = date || appt.date;
+  const newTime = time || appt.time;
+  const newStatus = status || appt.status;
+
+  // El horario solo se valida si la cita sigue activa; se excluye la propia cita.
+  if (isActive({ status: newStatus })) {
+    const busy = db.appointments.some(a => a !== appt && a.date === newDate && a.time === newTime && isActive(a));
     if (busy) return res.status(409).json({ error: 'Slot taken' });
   }
 
-  Object.assign(appt, req.body, { updated_at: Date.now() });
+  appt.date = newDate;
+  appt.time = newTime;
+  appt.status = newStatus;
+  if (customer_name !== undefined) appt.customer_name = customer_name;
+  if (attention_type !== undefined) appt.attention_type = attention_type;
+  if (addons !== undefined) appt.addons = addons;
+  if (total_price !== undefined) appt.total_price = total_price;
+  appt.updated_at = Date.now();
   saveDatabase();
   res.json(appt);
 });
 
 // PATCH /appointments/:id/status
 app.patch('/appointments/:id/status', (req, res) => {
-  const appt = db.appointments.find(a => a.remote_id === req.params.id || a.id.toString() === req.params.id);
+  const appt = findByIdOrRemote(db.appointments, req.params.id);
   if (!appt) return res.status(404).json({ error: 'Appointment not found' });
+  if (!['PENDING', 'CONFIRMED', 'CANCELED'].includes(req.body.status)) {
+    return res.status(400).json({ error: 'status must be PENDING, CONFIRMED or CANCELED' });
+  }
 
   appt.status = req.body.status;
   appt.updated_at = Date.now();

@@ -1,11 +1,10 @@
 package com.example.turnofacil.ui.settings
 
-/** ViewModel que gestiona las preferencias de configuración y sincronización. */
+/** ViewModel de Configuración: idioma, horario de atención y sincronización. */
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.turnofacil.data.fake.FakeSettingsRepository
 import com.example.turnofacil.data.prefs.PreferenciasApp
 import com.example.turnofacil.data.prefs.buscarActivity
 import com.example.turnofacil.data.repository.SettingsRepository
@@ -19,25 +18,16 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 class SettingsViewModel(
-    private val settingsRepository: SettingsRepository = FakeSettingsRepository()
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
-        observarPreferencias()
-    }
-
-    private fun observarPreferencias() {
         viewModelScope.launch {
             settingsRepository.observeHours().collect { hours ->
-                _uiState.update {
-                    it.copy(
-                        horaApertura = hours.open.toString(),
-                        horaCierre = hours.close.toString()
-                    )
-                }
+                _uiState.update { it.copy(horaApertura = hours.open, horaCierre = hours.close) }
             }
         }
         viewModelScope.launch {
@@ -45,13 +35,18 @@ class SettingsViewModel(
                 _uiState.update { it.copy(ultimaSyncMs = lastSync) }
             }
         }
+        viewModelScope.launch {
+            settingsRepository.observeAutoSync().collect { activa ->
+                _uiState.update { it.copy(syncAutomatica = activa) }
+            }
+        }
     }
 
     fun cargarPreferencias(context: Context) {
-        val idiomaActual = PreferenciasApp.idioma(context)
-        _uiState.update { it.copy(idioma = idiomaActual) }
+        _uiState.update { it.copy(idioma = PreferenciasApp.idioma(context)) }
     }
 
+    /** Guarda el idioma y recrea la Activity para que se vuelvan a leer los strings. */
     fun cambiarIdioma(context: Context, nuevoIdioma: String) {
         if (nuevoIdioma != _uiState.value.idioma) {
             PreferenciasApp.establecerIdioma(context, nuevoIdioma)
@@ -60,44 +55,35 @@ class SettingsViewModel(
         }
     }
 
-    fun actualizarHoraApertura(hora: String) {
-        val cierre = _uiState.value.horaCierre
-        guardarHorarios(hora, cierre)
-    }
+    fun actualizarHoraApertura(hora: LocalTime) = guardarHorarios(hora, _uiState.value.horaCierre)
 
-    fun actualizarHoraCierre(hora: String) {
-        val apertura = _uiState.value.horaApertura
-        guardarHorarios(apertura, hora)
-    }
+    fun actualizarHoraCierre(hora: LocalTime) = guardarHorarios(_uiState.value.horaApertura, hora)
 
-    fun toggleSyncAutomatica(activada: Boolean) {
-        _uiState.update { it.copy(syncAutomatica = activada) }
-    }
-
-    fun guardarHorarios(apertura: String, cierre: String) {
+    private fun guardarHorarios(apertura: LocalTime, cierre: LocalTime) {
+        if (!apertura.isBefore(cierre)) {
+            _uiState.update { it.copy(mensaje = MensajeSettings.HORARIO_INVALIDO) }
+            return
+        }
         viewModelScope.launch {
-            try {
-                val open = LocalTime.parse(apertura)
-                val close = LocalTime.parse(cierre)
-                settingsRepository.setHours(BusinessHours(open = open, close = close))
-                _uiState.update {
-                    it.copy(
-                        horaApertura = apertura,
-                        horaCierre = cierre,
-                        mensajeExito = "settings_horario_guardado"
-                    )
-                }
-            } catch (e: Exception) {
-                // Ignore parse errors
-            }
+            settingsRepository.setHours(BusinessHours(open = apertura, close = cierre))
+            _uiState.update { it.copy(mensaje = MensajeSettings.HORARIO_GUARDADO) }
         }
     }
 
-    fun forzarSincronizacion(context: Context) {
-        SyncScheduler.scheduleSync(context)
+    /** Activa o desactiva la sincronización periódica (WorkManager) y tras cada cambio. */
+    fun cambiarSyncAutomatica(context: Context, activada: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setAutoSync(activada)
+            SyncScheduler.scheduleSync(context.applicationContext)
+        }
+    }
+
+    fun sincronizarAhora(context: Context) {
+        SyncScheduler.syncNow(context.applicationContext)
+        _uiState.update { it.copy(mensaje = MensajeSettings.SINCRONIZACION_SOLICITADA) }
     }
 
     fun limpiarMensajes() {
-        _uiState.update { it.copy(mensajeExito = null) }
+        _uiState.update { it.copy(mensaje = null) }
     }
 }

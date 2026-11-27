@@ -4,6 +4,15 @@ package com.example.turnofacil.ui.viewmodel
 
 import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.domain.model.Service
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** Adicional tal como lo muestra el formulario (Checkbox). */
+data class Adicional(
+    val id: Long,
+    val nombre: String,
+    val precio: Double,
+)
 
 data class AgendarCitaUiState(
     val serviciosDisponibles: List<Service> = emptyList(),
@@ -12,17 +21,22 @@ data class AgendarCitaUiState(
     val nombreCliente: String = "",
     val tipoAtencion: AttentionType = AttentionType.IN_STORE,
     val adicionalesSeleccionados: Set<Adicional> = emptySet(),
-    val hora: String = "",
-    val fecha: String = "Hoy",
-    val horaApertura: String = "09:00",
-    val horaCierre: String = "18:00",
+    val fecha: LocalDate = LocalDate.now(),
+    /** null = el usuario aún no elige hora. */
+    val hora: LocalTime? = null,
+    /** Vienen de Configuración (SettingsRepository.observeHours). */
+    val horaApertura: LocalTime = LocalTime.of(9, 0),
+    val horaCierre: LocalTime = LocalTime.of(18, 0),
     val errorNombreVacio: Boolean = false,
+    val errorHoraVacia: Boolean = false,
     val errorHoraFueraHorario: Boolean = false,
+    val errorFechaPasada: Boolean = false,
     val errorHorarioOcupado: Boolean = false,
+    val errorGeneral: Boolean = false,
     val cargando: Boolean = false,
     val guardando: Boolean = false,
+    /** Cuando pasa a true, la pantalla navega a la Agenda. */
     val guardadoExitoso: Boolean = false,
-    val errorGeneral: String? = null,
 ) {
     val total: Double
         get() {

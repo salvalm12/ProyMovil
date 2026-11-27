@@ -1,6 +1,6 @@
 package com.example.turnofacil.ui.admin
 
-/** Pantalla de administración de servicios y catálogo para administradores. */
+/** Pantalla de administración del catálogo: alta, edición, baja lógica y reactivación (RF6). */
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,7 +31,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,27 +40,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.turnofacil.R
 import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.ui.components.formatearPrecio
 
+/**
+ * En teléfono se ve una columna de tarjetas; en tablet la cuadrícula adaptable
+ * (GridCells.Adaptive) acomoda 2 o 3 columnas según el ancho disponible.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServiceAdminScreen(
+    viewModel: ServiceAdminViewModel,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ServiceAdminViewModel = viewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(uiState.mensajeError, uiState.mensajeExito) {
-        val msg = uiState.mensajeError ?: uiState.mensajeExito
-        if (msg != null) {
-            snackbarHostState.showSnackbar(msg)
+    val textos = mapOf(
+        MensajeAdmin.NOMBRE_VACIO to stringResource(R.string.admin_error_nombre_vacio),
+        MensajeAdmin.PRECIO_INVALIDO to stringResource(R.string.admin_error_precio_invalido),
+        MensajeAdmin.DURACION_INVALIDA to stringResource(R.string.admin_error_duracion_invalida),
+        MensajeAdmin.GUARDADO to stringResource(R.string.admin_guardado),
+        MensajeAdmin.DADO_DE_BAJA to stringResource(R.string.admin_dado_de_baja),
+    )
+
+    LaunchedEffect(uiState.mensaje) {
+        uiState.mensaje?.let { mensaje ->
             viewModel.limpiarMensajes()
+            snackbarHostState.showSnackbar(textos.getValue(mensaje))
         }
     }
 
@@ -80,7 +94,7 @@ fun ServiceAdminScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { viewModel.abrirDialogoCrear() }) {
+            FloatingActionButton(onClick = viewModel::abrirDialogoCrear) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.admin_nuevo_servicio),
@@ -88,70 +102,33 @@ fun ServiceAdminScreen(
             }
         },
     ) { innerPadding ->
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 340.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
+            item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(R.string.admin_subtitulo),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            items(uiState.servicios, key = { it.id }) { servicio ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    ListItem(
-                        headlineContent = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = servicio.name,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                if (!servicio.active) {
-                                    Text(
-                                        text = "(${stringResource(R.string.admin_estado_inactivo)})",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            }
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(
-                                    R.string.precio_formato,
-                                    formatearPrecio(servicio.price),
-                                ) + " · " + stringResource(
-                                    R.string.servicios_duracion,
-                                    servicio.durationMin,
-                                ),
-                            )
-                        },
-                        trailingContent = {
-                            Row {
-                                IconButton(onClick = { viewModel.abrirDialogoEditar(servicio) }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_edit),
-                                        contentDescription = stringResource(R.string.accion_editar),
-                                    )
-                                }
-                                IconButton(onClick = { viewModel.solicitarEliminar(servicio) }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_delete),
-                                        contentDescription = stringResource(R.string.accion_eliminar),
-                                    )
-                                }
-                            }
-                        },
-                    )
+            if (!uiState.isLoading && uiState.servicios.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(stringResource(R.string.admin_sin_servicios))
                 }
+            }
+            items(uiState.servicios, key = { it.id }) { servicio ->
+                TarjetaServicio(
+                    servicio = servicio,
+                    onEditar = { viewModel.abrirDialogoEditar(servicio) },
+                    onEliminar = { viewModel.solicitarEliminar(servicio) },
+                )
             }
         }
     }
@@ -159,23 +136,23 @@ fun ServiceAdminScreen(
     if (uiState.mostrarDialogoServicio) {
         DialogoFormularioServicio(
             servicio = uiState.servicioEditando,
-            onDismiss = { viewModel.cerrarDialogoServicio() },
-            onGuardar = { servicio -> viewModel.guardarServicio(servicio) },
+            onDismiss = viewModel::cerrarDialogoServicio,
+            onGuardar = viewModel::guardarServicio,
         )
     }
 
     if (uiState.mostrarDialogoBajaLogica && uiState.servicioParaBajaLogica != null) {
         AlertDialog(
-            onDismissRequest = { viewModel.cerrarDialogoBajaLogica() },
+            onDismissRequest = viewModel::cerrarDialogoBajaLogica,
             title = { Text(stringResource(R.string.admin_eliminar_servicio)) },
             text = { Text(stringResource(R.string.admin_baja_logica_mensaje)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.confirmarBajaLogica() }) {
+                TextButton(onClick = viewModel::confirmarBajaLogica) {
                     Text(stringResource(R.string.accion_aceptar))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.cerrarDialogoBajaLogica() }) {
+                TextButton(onClick = viewModel::cerrarDialogoBajaLogica) {
                     Text(stringResource(R.string.accion_cancelar))
                 }
             }
@@ -184,18 +161,62 @@ fun ServiceAdminScreen(
 }
 
 @Composable
+private fun TarjetaServicio(
+    servicio: Service,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        ListItem(
+            headlineContent = {
+                Text(text = servicio.name, fontWeight = FontWeight.SemiBold)
+            },
+            supportingContent = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.precio_formato, formatearPrecio(servicio.price)) +
+                            " · " + stringResource(R.string.servicios_duracion, servicio.durationMin),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (servicio.active) R.string.admin_estado_activo else R.string.admin_estado_inactivo
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (servicio.active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            trailingContent = {
+                Row {
+                    IconButton(onClick = onEditar) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit),
+                            contentDescription = stringResource(R.string.accion_editar),
+                        )
+                    }
+                    if (servicio.active) {
+                        IconButton(onClick = onEliminar) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_delete),
+                                contentDescription = stringResource(R.string.accion_eliminar),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
 private fun DialogoFormularioServicio(
     servicio: Service?,
     onDismiss: () -> Unit,
-    onGuardar: (Service) -> Unit,
+    onGuardar: (nombre: String, precio: String, duracion: String, activo: Boolean) -> Unit,
 ) {
     var nombre by remember { mutableStateOf(servicio?.name ?: "") }
-    var precio by remember {
-        mutableStateOf(servicio?.let { formatearPrecio(it.price) } ?: "")
-    }
-    var duracion by remember {
-        mutableStateOf(servicio?.durationMin?.toString() ?: "30")
-    }
+    var precio by remember { mutableStateOf(servicio?.let { formatearPrecio(it.price) } ?: "") }
+    var duracion by remember { mutableStateOf(servicio?.durationMin?.toString() ?: "30") }
     var activo by remember { mutableStateOf(servicio?.active ?: true) }
 
     AlertDialog(
@@ -221,6 +242,7 @@ private fun DialogoFormularioServicio(
                     onValueChange = { precio = it },
                     label = { Text(stringResource(R.string.admin_precio)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -228,6 +250,7 @@ private fun DialogoFormularioServicio(
                     onValueChange = { duracion = it },
                     label = { Text(stringResource(R.string.admin_duracion)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
@@ -241,19 +264,7 @@ private fun DialogoFormularioServicio(
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    onGuardar(
-                        Service(
-                            id = servicio?.id ?: 0L,
-                            name = nombre.trim(),
-                            price = precio.replace(',', '.').toDoubleOrNull() ?: 0.0,
-                            durationMin = duracion.toIntOrNull() ?: 0,
-                            active = activo,
-                        )
-                    )
-                },
-            ) {
+            TextButton(onClick = { onGuardar(nombre, precio, duracion, activo) }) {
                 Text(stringResource(R.string.accion_guardar))
             }
         },

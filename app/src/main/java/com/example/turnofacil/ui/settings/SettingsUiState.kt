@@ -2,12 +2,16 @@ package com.example.turnofacil.ui.settings
 
 /** Estado de UI para la pantalla de configuración y ajustes. */
 
+import java.time.LocalTime
+
 data class SettingsUiState(
     val idioma: String = "sistema",
-    val horaApertura: String = "09:00",
-    val horaCierre: String = "19:00",
+    val horaApertura: LocalTime = LocalTime.of(9, 0),
+    val horaCierre: LocalTime = LocalTime.of(18, 0),
     val syncAutomatica: Boolean = true,
-    val ultimaSincronizacion: String = "Hoy, 09:30 a. m.",
+    /** Epoch ms de la última sincronización exitosa; null = nunca. */
     val ultimaSyncMs: Long? = null,
-    val mensajeExito: String? = null,
+    val mensaje: MensajeSettings? = null,
 )
+
+enum class MensajeSettings { HORARIO_GUARDADO, HORARIO_INVALIDO, SINCRONIZACION_SOLICITADA }

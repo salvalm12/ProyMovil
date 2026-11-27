@@ -49,16 +49,18 @@ entity "notification" as notification {
   appointment_id : INTEGER <<FK>>
   type : TEXT
   scheduled_at : INTEGER (Long)
-  sent : INTEGER (Boolean)
+  message : TEXT
+  delivered : INTEGER (Boolean)
 }
 
 entity "media" as media {
   * id : INTEGER <<PK>>
   --
-  owner_id : INTEGER
   owner_type : TEXT
-  file_path : TEXT
+  owner_id : INTEGER
+  uri : TEXT
   mime_type : TEXT
+  created_at : INTEGER (Long)
 }
 
 service ||--o{ appointment : "ofrece"

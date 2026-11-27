@@ -15,7 +15,7 @@
 
 ## Requerimientos No Funcionales (RNF)
 - **RNF1 (Persistencia)**: SQLite mediante Room v2.6+.
-- **RNF2 (Navegación Adaptable)**: Material 3 NavigationSuiteScaffold (NavigationBar / NavigationRail / PermanentNavigationDrawer).
+- **RNF2 (Navegación Adaptable)**: NavigationBar (< 600 dp), NavigationRail (600–839 dp) y PermanentNavigationDrawer (≥ 840 dp), implementados en `AdaptiveNavigation.kt`.
 - **RNF3 (Internacionalización)**: Recursos en español e inglés sin cadenas "hardcoded".
 - **RNF4 (Rendimiento)**: Respuestas UI inmediatas en memoria/Room.
 - **RNF5 (Seguridad)**: Comunicación HTTPS obligatoria con TLS.
@@ -23,7 +23,7 @@
 - **RNF7 (Inyección de Dependencias)**: Inyección manual con `AppContainer`.
 
 ## Diagramas de Arquitectura
-- **Base de Datos (ER)**: [docs/er.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/er.puml)
-- **Despliegue**: [docs/deployment.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/deployment.puml)
-- **Paquetes UML**: [docs/packages.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/packages.puml)
-- **Componentes UML**: [docs/components.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/components.puml)
+- **Base de Datos (ER)**: [docs/er.puml](er.puml)
+- **Despliegue**: [docs/deployment.puml](deployment.puml)
+- **Paquetes UML**: [docs/packages.puml](packages.puml)
+- **Componentes UML**: [docs/components.puml](components.puml)
