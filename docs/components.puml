@@ -1,0 +1,46 @@
+@startuml
+
+component [UI Components / Compose] as UI
+component [ViewModels (StateFlow)] as VM
+component [AppContainer (DI)] as DI
+interface "ServiceRepository" as ServiceRepoInt
+interface "AppointmentRepository" as ApptRepoInt
+interface "SettingsRepository" as SettingsRepoInt
+component [ServiceRepositoryImpl] as ServiceRepo
+component [AppointmentRepositoryImpl] as ApptRepo
+component [SettingsRepositoryImpl] as SettingsRepo
+interface "LocalDataSource" as LocalDSInt
+interface "RemoteDataSource" as RemoteDSInt
+component [RoomLocalDataSource] as LocalDS
+component [RetrofitRemoteDataSource] as RemoteDS
+component [Room DB (SQLite)] as ROOM
+component [TurnoApi (Retrofit)] as RETROFIT
+component [WorkManager Sync] as WORK
+
+UI --> VM
+VM --> ServiceRepoInt
+VM --> ApptRepoInt
+VM --> SettingsRepoInt
+
+DI ..> ServiceRepo : instantiates
+DI ..> ApptRepo : instantiates
+DI ..> SettingsRepo : instantiates
+
+ServiceRepo ..|> ServiceRepoInt
+ApptRepo ..|> ApptRepoInt
+SettingsRepo ..|> SettingsRepoInt
+
+ServiceRepo --> LocalDSInt
+ServiceRepo --> RemoteDSInt
+ApptRepo --> LocalDSInt
+ApptRepo --> RemoteDSInt
+
+LocalDS ..|> LocalDSInt
+RemoteDS ..|> RemoteDSInt
+
+LocalDS --> ROOM
+RemoteDS --> RETROFIT
+WORK --> ServiceRepoInt
+WORK --> ApptRepoInt
+
+@enduml

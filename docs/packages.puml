@@ -1,0 +1,90 @@
+@startuml
+skinparam packageStyle rect
+
+package "com.example.turnofacil" {
+  package "app" {
+    [TurnoFacilApplication]
+    [AppContainer]
+    [MainActivity]
+  }
+
+  package "domain" {
+    package "model" {
+      [Service]
+      [Appointment]
+      [Addon]
+      [Result]
+      [AppError]
+      [Enums]
+    }
+    package "repository" {
+      [ServiceRepository]
+      [AppointmentRepository]
+      [SettingsRepository]
+    }
+  }
+
+  package "data" {
+    package "local" {
+      [TurnoDatabase]
+      [RoomLocalDataSource]
+      [DAOs & Entities]
+    }
+    package "remote" {
+      [NetworkModule]
+      [TurnoApi]
+      [RetrofitRemoteDataSource]
+    }
+    package "repository impl" {
+      [ServiceRepositoryImpl]
+      [AppointmentRepositoryImpl]
+    }
+    package "prefs" {
+      [SettingsRepositoryImpl]
+    }
+    package "sync" {
+      [SyncWorker]
+      [SyncScheduler]
+      [ConnectivityObserver]
+    }
+  }
+
+  package "ui" {
+    package "navigation" {
+      [Routes]
+      [AppNavHost]
+      [AdaptiveNavigation]
+    }
+    package "services" {
+      [ServiciosScreen]
+    }
+    package "booking" {
+      [AgendarCitaScreen]
+      [AgendarCitaViewModel]
+    }
+    package "agenda" {
+      [AgendaScreen]
+      [AgendaViewModel]
+    }
+    package "detail" {
+      [DetailScreen]
+      [DetailViewModel]
+    }
+    package "admin" {
+      [ServiceAdminScreen]
+      [ServiceAdminViewModel]
+    }
+    package "settings" {
+      [SettingsScreen]
+      [SettingsViewModel]
+    }
+  }
+}
+
+app --> domain
+app --> data
+app --> ui
+ui --> domain
+data --> domain
+
+@enduml

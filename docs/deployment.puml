@@ -1,0 +1,26 @@
+@startuml
+skinparam handwritten false
+skinparam monochrome false
+node "Dispositivo Móvil Android (Cliente)" {
+  artifact "TurnoFácil App (APK)" as APK {
+    component "Jetpack Compose UI" as UI
+    component "ViewModels & StateFlow" as VM
+    component "Repositorios Híbridos" as REPO
+    component "Room Local Database" as ROOMDB
+    component "WorkManager Sync" as WORK
+  }
+}
+
+node "Servidor en la Nube (Backend)" {
+  component "API REST (Express / Node.js)" as API
+  database "Base de Datos Nube (SQLite / PostgreSQL)" as CLOUDDB
+}
+
+UI --> VM
+VM --> REPO
+REPO --> ROOMDB : Persistencia Local
+REPO ..> API : Retrofit / HTTPS (JSON)
+WORK --> REPO : Sincronización en segundo plano
+API --> CLOUDDB : Persistencia Remota
+
+@enduml

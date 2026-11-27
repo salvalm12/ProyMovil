@@ -1,0 +1,69 @@
+@startuml
+skinparam handwritten false
+skinparam monochrome false
+skinparam packageStyle rect
+
+entity "service" as service {
+  * id : INTEGER <<PK>>
+  --
+  remote_id : TEXT
+  name : TEXT
+  price : REAL
+  duration_min : INTEGER
+  active : INTEGER (Boolean)
+  sync_state : TEXT
+  updated_at : INTEGER (Long)
+}
+
+entity "addon" as addon {
+  * id : INTEGER <<PK>>
+  --
+  name : TEXT
+  price : REAL
+  active : INTEGER (Boolean)
+}
+
+entity "appointment" as appointment {
+  * id : INTEGER <<PK>>
+  --
+  service_id : INTEGER <<FK>>
+  remote_id : TEXT
+  customer_name : TEXT
+  attention_type : TEXT
+  date : TEXT (LocalDate)
+  time : TEXT (LocalTime)
+  status : TEXT
+  total_price : REAL
+  sync_state : TEXT
+  updated_at : INTEGER (Long)
+}
+
+entity "appointment_addon_cross_ref" as cross_ref {
+  * appointment_id : INTEGER <<PK, FK>>
+  * addon_id : INTEGER <<PK, FK>>
+}
+
+entity "notification" as notification {
+  * id : INTEGER <<PK>>
+  --
+  appointment_id : INTEGER <<FK>>
+  type : TEXT
+  scheduled_at : INTEGER (Long)
+  sent : INTEGER (Boolean)
+}
+
+entity "media" as media {
+  * id : INTEGER <<PK>>
+  --
+  owner_id : INTEGER
+  owner_type : TEXT
+  file_path : TEXT
+  mime_type : TEXT
+}
+
+service ||--o{ appointment : "ofrece"
+appointment ||--o{ cross_ref : "incluye"
+addon ||--o{ cross_ref : "es incluido en"
+appointment ||--o{ notification : "genera"
+
+@enduml
