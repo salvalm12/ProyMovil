@@ -2,28 +2,47 @@ package com.example.turnofacil.data
 
 import android.content.Context
 import androidx.room.Room
+import com.example.turnofacil.data.fake.FakeAppointmentRepository
+import com.example.turnofacil.data.fake.FakeServiceRepository
+import com.example.turnofacil.data.fake.FakeSettingsRepository
 import com.example.turnofacil.data.local.TurnoDatabase
+import com.example.turnofacil.data.prefs.SettingsRepositoryImpl
+import com.example.turnofacil.data.repository.AppointmentRepository
 import com.example.turnofacil.data.repository.CitaRepositorioRoom
-import com.example.turnofacil.data.repository.RoomSeeder
+import com.example.turnofacil.data.repository.ServiceRepository
 import com.example.turnofacil.data.repository.ServicioRepositorioRoom
+import com.example.turnofacil.data.repository.SettingsRepository
+import com.example.turnofacil.ui.viewmodel.CitaRepositorio
+import com.example.turnofacil.ui.viewmodel.ServicioRepositorio
 
-/**
- * Contenedor de dependencias de la aplicación.
- *
- * Mantiene una sola instancia de Room y de los repositorios durante toda la
- * vida del proceso. La UI no construye la base directamente.
- */
-class AppContainer(context: Context) {
+class AppContainer(context: Context, val useFakes: Boolean = true) {
 
-    val database: TurnoDatabase = Room.databaseBuilder(
-        context.applicationContext,
-        TurnoDatabase::class.java,
-        "turnofacil.db",
-    ).build()
+    val database: TurnoDatabase by lazy {
+        Room.databaseBuilder(
+            context.applicationContext,
+            TurnoDatabase::class.java,
+            "turnofacil.db"
+        ).build()
+    }
 
-    val servicioRepositorio: ServicioRepositorioRoom = ServicioRepositorioRoom(database)
+    val settingsRepository: SettingsRepository by lazy {
+        if (useFakes) FakeSettingsRepository() else SettingsRepositoryImpl(context.applicationContext)
+    }
 
-    val citaRepositorio: CitaRepositorioRoom = CitaRepositorioRoom(database)
+    val serviceRepository: ServiceRepository by lazy {
+        FakeServiceRepository()
+    }
 
-    val roomSeeder: RoomSeeder = RoomSeeder(database)
+    val appointmentRepository: AppointmentRepository by lazy {
+        FakeAppointmentRepository(serviceRepository, settingsRepository)
+    }
+
+    // Adaptadores para ViewModels legacy o de transición
+    val servicioRepositorio: ServicioRepositorio by lazy {
+        ServicioRepositorioRoom(database)
+    }
+
+    val citaRepositorio: CitaRepositorio by lazy {
+        CitaRepositorioRoom(database)
+    }
 }

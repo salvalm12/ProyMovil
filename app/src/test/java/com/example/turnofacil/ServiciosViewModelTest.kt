@@ -1,6 +1,6 @@
 package com.example.turnofacil
 
-import com.example.turnofacil.data.model.Servicio
+import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.ui.viewmodel.ServiciosViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,8 +14,8 @@ class ServiciosViewModelTest {
 
     @Test
     fun serviciosInactivosNoAparecenEnLaLista() {
-        val servicioActivo = Servicio("s1", "Corte", 100.0, 30, activo = true)
-        val servicioInactivo = Servicio("s2", "Tinte Inactivo", 200.0, 60, activo = false)
+        val servicioActivo = Service(id = 1, name = "Corte", price = 100.0, durationMin = 30, active = true)
+        val servicioInactivo = Service(id = 2, name = "Tinte Inactivo", price = 200.0, durationMin = 60, active = false)
 
         val repo = FakeServicioRepositorio(
             serviciosIniciales = listOf(servicioActivo, servicioInactivo),
@@ -26,6 +26,6 @@ class ServiciosViewModelTest {
 
         assertFalse(state.cargando)
         assertEquals(1, state.servicios.size)
-        assertEquals("s1", state.servicios.first().id)
+        assertEquals(1L, state.servicios.first().id)
     }
 }

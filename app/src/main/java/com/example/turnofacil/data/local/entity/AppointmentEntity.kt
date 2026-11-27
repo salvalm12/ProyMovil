@@ -5,18 +5,12 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.turnofacil.domain.model.EstadoCita
+import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.domain.model.SyncState
-import com.example.turnofacil.domain.model.TipoAtencion
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Cita agendada.
- *
- * `service_id` es llave foránea a [ServiceEntity]; el borrado del servicio se
- * restringe porque la regla de negocio exige baja lógica, no borrado físico.
- */
 @Entity(
     tableName = "appointment",
     foreignKeys = [
@@ -42,14 +36,14 @@ data class AppointmentEntity(
     @ColumnInfo(name = "customer_name")
     val customerName: String,
     @ColumnInfo(name = "attention_type")
-    val attentionType: TipoAtencion,
+    val attentionType: AttentionType,
     val date: LocalDate,
     val time: LocalTime,
-    val status: EstadoCita = EstadoCita.PENDIENTE,
+    val status: AppointmentStatus = AppointmentStatus.PENDING,
     @ColumnInfo(name = "total_price")
     val totalPrice: Double,
     @ColumnInfo(name = "sync_state")
-    val syncState: SyncState = SyncState.PENDIENTE,
+    val syncState: SyncState = SyncState.PENDING_CREATE,
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis(),
 )

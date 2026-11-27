@@ -24,7 +24,7 @@ class ServiciosViewModel(
         viewModelScope.launch {
             servicioRepositorio.observarServicios()
                 .map { lista ->
-                    val activos = lista.filter { it.activo }
+                    val activos = lista.filter { it.active }
                     ServiciosUiState(servicios = activos, cargando = false, error = null)
                 }
                 .catch { throwable ->

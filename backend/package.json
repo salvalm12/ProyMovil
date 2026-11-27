@@ -1,0 +1,12 @@
+{
+  "name": "turnofacil-backend",
+  "version": "1.0.0",
+  "description": "API REST Backend propia para TurnoFácil",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

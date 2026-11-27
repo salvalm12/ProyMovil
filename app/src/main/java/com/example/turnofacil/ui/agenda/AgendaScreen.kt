@@ -29,22 +29,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.turnofacil.R
-import com.example.turnofacil.data.demo.DatosDemo
-import com.example.turnofacil.data.model.Cita
-import com.example.turnofacil.data.model.EstadoCita
+import com.example.turnofacil.domain.model.Appointment
+import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.ui.components.EtiquetaEstado
 
-/**
- * Pantalla de Agenda del Día (RF4).
- * Muestra las citas del día ordenadas por hora, con chips de estado,
- * filtro por estado (Pendiente / Confirmada / Todos) y un indicador de sincronización.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgendaScreen(
@@ -56,54 +50,46 @@ fun AgendaScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.agenda_titulo)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.agenda_titulo)) }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Indicador de Sincronización (RF4 / RF9)
             IndicadorSincronizacion(estaSincronizado = uiState.estaSincronizado)
 
-            // Filtros de Estado (Pendiente, Confirmada, Cancelada, Todos)
             FilaFiltrosEstado(
                 estadoSeleccionado = uiState.estadoFiltro,
-                onSeleccionarEstado = { viewModel.filtrarPorEstado(it) }
+                onSeleccionarEstado = viewModel::filtrarPorEstado
             )
 
             if (uiState.citas.isEmpty()) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = stringResource(R.string.agenda_vacia),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        Text(
-                            text = stringResource(R.string.agenda_subtitulo),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                     items(uiState.citas, key = { it.id }) { cita ->
                         TarjetaCitaAgenda(
                             cita = cita,
                             onVerDetalle = onVerDetalle,
-                            onConfirmar = { viewModel.confirmarCita(cita.id) },
-                            onCancelar = { viewModel.cancelarCita(cita.id) }
+                            onConfirmar = { viewModel.confirmarCita(cita.id.toString()) },
+                            onCancelar = { viewModel.cancelarCita(cita.id.toString()) }
                         )
                     }
                 }
@@ -151,8 +137,8 @@ private fun IndicadorSincronizacion(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FilaFiltrosEstado(
-    estadoSeleccionado: EstadoCita?,
-    onSeleccionarEstado: (EstadoCita?) -> Unit,
+    estadoSeleccionado: AppointmentStatus?,
+    onSeleccionarEstado: (AppointmentStatus?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -168,18 +154,18 @@ private fun FilaFiltrosEstado(
             label = { Text(stringResource(R.string.agenda_filtro_todos)) }
         )
         FilterChip(
-            selected = estadoSeleccionado == EstadoCita.PENDIENTE,
-            onClick = { onSeleccionarEstado(EstadoCita.PENDIENTE) },
+            selected = estadoSeleccionado == AppointmentStatus.PENDING,
+            onClick = { onSeleccionarEstado(AppointmentStatus.PENDING) },
             label = { Text(stringResource(R.string.agenda_filtro_pendiente)) }
         )
         FilterChip(
-            selected = estadoSeleccionado == EstadoCita.CONFIRMADA,
-            onClick = { onSeleccionarEstado(EstadoCita.CONFIRMADA) },
+            selected = estadoSeleccionado == AppointmentStatus.CONFIRMED,
+            onClick = { onSeleccionarEstado(AppointmentStatus.CONFIRMED) },
             label = { Text(stringResource(R.string.agenda_filtro_confirmada)) }
         )
         FilterChip(
-            selected = estadoSeleccionado == EstadoCita.CANCELADA,
-            onClick = { onSeleccionarEstado(EstadoCita.CANCELADA) },
+            selected = estadoSeleccionado == AppointmentStatus.CANCELED,
+            onClick = { onSeleccionarEstado(AppointmentStatus.CANCELED) },
             label = { Text(stringResource(R.string.agenda_filtro_cancelada)) }
         )
     }
@@ -187,14 +173,17 @@ private fun FilaFiltrosEstado(
 
 @Composable
 private fun TarjetaCitaAgenda(
-    cita: Cita,
+    cita: Appointment,
     onVerDetalle: (String) -> Unit,
     onConfirmar: () -> Unit,
     onCancelar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val servicio = DatosDemo.servicioPorId(cita.servicioId)
-    val tipoTexto = stringResource(cita.tipoAtencion.etiqueta)
+    val tipoTexto = if (cita.attentionType == AttentionType.IN_STORE) {
+        stringResource(R.string.agendar_tipo_local)
+    } else {
+        stringResource(R.string.agendar_tipo_domicilio)
+    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -210,19 +199,19 @@ private fun TarjetaCitaAgenda(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = cita.hora,
+                    text = cita.time.toString(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                EtiquetaEstado(estado = cita.estado)
+                EtiquetaEstado(estado = cita.status)
             }
             Text(
-                text = cita.cliente,
+                text = cita.customerName,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "${servicio?.nombre ?: cita.servicioId} · $tipoTexto",
+                text = "${cita.service.name} · $tipoTexto",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -232,15 +221,15 @@ private fun TarjetaCitaAgenda(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = { onVerDetalle(cita.id) }) {
+                TextButton(onClick = { onVerDetalle(cita.id.toString()) }) {
                     Text(stringResource(R.string.agenda_ver_detalle))
                 }
-                if (cita.estado == EstadoCita.PENDIENTE) {
+                if (cita.status == AppointmentStatus.PENDING) {
                     TextButton(onClick = onConfirmar) {
                         Text(stringResource(R.string.agenda_accion_confirmar))
                     }
                 }
-                if (cita.estado != EstadoCita.CANCELADA) {
+                if (cita.status != AppointmentStatus.CANCELED) {
                     TextButton(onClick = onCancelar) {
                         Text(
                             text = stringResource(R.string.agenda_accion_cancelar),

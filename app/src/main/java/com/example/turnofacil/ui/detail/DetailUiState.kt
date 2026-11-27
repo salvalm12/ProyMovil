@@ -1,15 +1,11 @@
 package com.example.turnofacil.ui.detail
 
-import com.example.turnofacil.data.model.Cita
-import com.example.turnofacil.data.model.Servicio
+import com.example.turnofacil.domain.model.Appointment
+import com.example.turnofacil.domain.model.Service
 
-/**
- * Estado inmutable de la pantalla Detalle de Cita (RF5).
- * Calcula el total según la Regla de Negocio 4 (precio servicio + precio adicionales).
- */
 data class DetailUiState(
-    val cita: Cita? = null,
-    val servicio: Servicio? = null,
+    val cita: Appointment? = null,
+    val servicio: Service? = null,
     val precioBase: Double = 0.0,
     val precioAdicionales: Double = 0.0,
     val precioTotal: Double = 0.0,

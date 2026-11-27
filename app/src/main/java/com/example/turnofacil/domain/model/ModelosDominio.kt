@@ -1,64 +1,66 @@
 package com.example.turnofacil.domain.model
 
-import androidx.annotation.StringRes
-import com.example.turnofacil.R
+import java.time.LocalDate
+import java.time.LocalTime
 
-/** Tipo de atención que puede elegir el cliente al agendar una cita. */
-enum class TipoAtencion(@param:StringRes val etiqueta: Int) {
-    LOCAL(R.string.agendar_tipo_local),
-    DOMICILIO(R.string.agendar_tipo_domicilio),
+enum class AttentionType { IN_STORE, AT_HOME }
+enum class AppointmentStatus { PENDING, CONFIRMED, CANCELED }
+enum class SyncState { SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE }
+enum class SyncTable { SERVICE, APPOINTMENT }
+enum class AppError { SLOT_TAKEN, OUTSIDE_HOURS, INVALID_NAME, NOT_FOUND, NETWORK, SERVER, UNKNOWN }
+
+enum class TipoNotificacion { RECORDATORIO, CONFIRMACION, CANCELACION }
+enum class TipoPropietarioMedia { SERVICIO, CITA }
+
+sealed interface Result<out T> {
+    data class Success<T>(val value: T) : Result<T>
+    data class Failure(val error: AppError) : Result<Nothing>
 }
 
-/** Estado en el que puede encontrarse una cita dentro de la agenda. */
-enum class EstadoCita(@param:StringRes val etiqueta: Int) {
-    PENDIENTE(R.string.estado_pendiente),
-    CONFIRMADA(R.string.estado_confirmada),
-    CANCELADA(R.string.estado_cancelada),
-}
-
-/**
- * Estado de sincronización de una fila local.
- *
- * Toda fila nueva nace [PENDIENTE]; el repositorio la marcará como
- * [SINCRONIZADO] cuando la API confirme el cambio, o como [ERROR] si falla.
- */
-enum class SyncState {
-    PENDIENTE,
-    SINCRONIZADO,
-    ERROR,
-}
-
-/** Tipo de notificación asociada a una cita (RF10). */
-enum class TipoNotificacion {
-    RECORDATORIO,
-    CONFIRMACION,
-    CANCELACION,
-}
-
-/** Dueño al que pertenece un archivo multimedia (RF11). */
-enum class TipoPropietarioMedia {
-    SERVICIO,
-    CITA,
-}
-
-/** Servicio ofrecido por el negocio, con su precio y duración estimada. */
-data class Servicio(
-    val id: String,
-    val nombre: String,
-    val precio: Double,
-    val duracionMin: Int,
-    val activo: Boolean = true,
+data class Service(
+    val id: Long = 0,
+    val remoteId: String? = null,
+    val name: String,
+    val price: Double,
+    val durationMin: Int,
+    val active: Boolean = true,
+    val updatedAt: Long = 0
 )
 
-/** Cita o turno agendado por un cliente. */
-data class Cita(
-    val id: String,
-    val cliente: String,
-    val servicioId: String,
-    val tipoAtencion: TipoAtencion,
-    val adicionales: List<String> = emptyList(),
-    val hora: String,
-    val fecha: String,
-    val estado: EstadoCita = EstadoCita.PENDIENTE,
-    val nota: String = "",
+data class Addon(
+    val id: Long = 0,
+    val name: String,
+    val price: Double,
+    val active: Boolean = true
+)
+
+data class Appointment(
+    val id: Long = 0,
+    val remoteId: String? = null,
+    val service: Service,
+    val addons: List<Addon> = emptyList(),
+    val customerName: String,
+    val attentionType: AttentionType,
+    val date: LocalDate,
+    val time: LocalTime,
+    val status: AppointmentStatus = AppointmentStatus.PENDING,
+    val totalPrice: Double,
+    val updatedAt: Long = 0
+)
+
+data class BusinessHours(
+    val open: LocalTime = LocalTime.of(9, 0),
+    val close: LocalTime = LocalTime.of(18, 0),
+    val slotMinutes: Int = 30
+)
+
+data class SyncSummary(
+    val sent: Int,
+    val received: Int
+)
+
+data class RemoteChanges(
+    val services: List<Service>,
+    val appointments: List<Appointment>,
+    val serverTime: Long
 )

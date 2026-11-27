@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.turnofacil.R
 import com.example.turnofacil.ui.components.BotonAccion
-import com.example.turnofacil.ui.components.EstadoConexion
 import com.example.turnofacil.ui.components.TarjetaResumen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,31 +51,30 @@ fun InicioScreen(
                 style = MaterialTheme.typography.headlineSmall,
             )
 
-            Text(
-                text = stringResource(R.string.inicio_resumen_dia),
-                style = MaterialTheme.typography.titleMedium,
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 TarjetaResumen(
                     valor = citasHoy.toString(),
                     etiqueta = stringResource(R.string.inicio_citas_hoy),
-                    icono = R.drawable.ic_event,
+                    icono = R.drawable.ic_calendar_today,
                     modifier = Modifier.weight(1f),
                 )
                 TarjetaResumen(
                     valor = serviciosActivos.toString(),
                     etiqueta = stringResource(R.string.inicio_servicios_activos),
-                    icono = R.drawable.ic_list,
+                    icono = R.drawable.ic_storefront,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            Text(
-                text = stringResource(R.string.inicio_acciones_rapidas),
-                style = MaterialTheme.typography.titleMedium,
+            Spacer(Modifier.height(8.dp))
+
+            BotonAccion(
+                texto = stringResource(R.string.inicio_ver_agenda),
+                icono = R.drawable.ic_event,
+                onClick = onVerAgenda,
             )
             BotonAccion(
                 texto = stringResource(R.string.inicio_agendar_cita),
@@ -84,27 +82,10 @@ fun InicioScreen(
                 onClick = onAgendar,
             )
             BotonAccion(
-                texto = stringResource(R.string.inicio_ver_agenda),
-                icono = R.drawable.ic_calendar_today,
-                onClick = onVerAgenda,
-            )
-            BotonAccion(
-                texto = stringResource(R.string.nav_servicios),
-                icono = R.drawable.ic_storefront,
-                onClick = onVerServicios,
-            )
-            BotonAccion(
                 texto = stringResource(R.string.inicio_admin_servicios),
-                icono = R.drawable.ic_edit,
+                icono = R.drawable.ic_list,
                 onClick = onAdminServicios,
             )
-
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.inicio_estado_sincronizacion),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            EstadoConexion(conectado = true)
         }
     }
 }

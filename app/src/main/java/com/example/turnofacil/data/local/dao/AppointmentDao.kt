@@ -8,129 +8,80 @@ import androidx.room.Transaction
 import com.example.turnofacil.data.local.entity.AppointmentAddonCrossRef
 import com.example.turnofacil.data.local.entity.AppointmentEntity
 import com.example.turnofacil.data.local.relation.AppointmentWithDetails
-import com.example.turnofacil.domain.model.EstadoCita
+import com.example.turnofacil.domain.model.AppointmentStatus
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Acceso a citas.
- *
- * Reglas de negocio implementadas aquí:
- * - una cita nueva nace [EstadoCita.PENDIENTE] (valor por defecto de la entidad);
- * - solo las citas Pendiente/Confirmada ocupan un horario;
- * - una cita Cancelada libera el horario.
- */
 @Dao
 interface AppointmentDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(appointment: AppointmentEntity): Long
 
-    /** Asocia un adicional a una cita (tabla cruzada N-M). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAddonCrossRef(crossRef: AppointmentAddonCrossRef)
 
-    /** Asocia varios adicionales a una cita en una sola operación. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAddonCrossRefs(crossRefs: List<AppointmentAddonCrossRef>)
+
+    @Query("DELETE FROM appointment_addon_cross_ref WHERE appointment_id = :appointmentId")
+    suspend fun deleteAddonCrossRefs(appointmentId: Long)
 
     @Query(
         """
         UPDATE appointment
         SET status = :status,
-            sync_state = 'PENDIENTE',
+            sync_state = 'PENDING_UPDATE',
             updated_at = :updatedAt
         WHERE id = :id
-        """,
+        """
     )
-    suspend fun updateStatus(id: Long, status: EstadoCita, updatedAt: Long): Int
+    suspend fun updateStatus(id: Long, status: AppointmentStatus, updatedAt: Long): Int
 
-    /** Reprograma fecha y hora; el repositorio valida antes el nuevo horario. */
     @Query(
         """
         UPDATE appointment
         SET date = :date,
             time = :time,
-            sync_state = 'PENDIENTE',
+            sync_state = 'PENDING_UPDATE',
             updated_at = :updatedAt
         WHERE id = :id
-        """,
+        """
     )
-    suspend fun reschedule(
-        id: Long,
-        date: LocalDate,
-        time: LocalTime,
-        updatedAt: Long,
-    ): Int
+    suspend fun reschedule(id: Long, date: LocalDate, time: LocalTime, updatedAt: Long): Int
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM appointment
+        WHERE date = :date AND time = :time AND id != :ignoreId
+          AND status IN ('PENDING', 'CONFIRMED')
+        """
+    )
+    suspend fun countActiveAt(date: LocalDate, time: LocalTime, ignoreId: Long = 0): Int
+
+    @Transaction
+    @Query("SELECT * FROM appointment WHERE date = :date ORDER BY time ASC")
+    fun observeByDate(date: LocalDate): Flow<List<AppointmentWithDetails>>
+
+    @Transaction
     @Query("SELECT * FROM appointment WHERE id = :id")
-    suspend fun getById(id: Long): AppointmentEntity?
+    fun observeById(id: Long): Flow<AppointmentWithDetails?>
 
-    /** Cancelación: la cita sigue existiendo y su horario queda libre. */
+    @Transaction
+    @Query("SELECT * FROM appointment WHERE id = :id")
+    suspend fun getById(id: Long): AppointmentWithDetails?
+
+    @Transaction
+    @Query("SELECT * FROM appointment WHERE sync_state != 'SYNCED'")
+    suspend fun getPendingSync(): List<AppointmentWithDetails>
+
     @Query(
         """
         UPDATE appointment
-        SET status = 'CANCELADA',
-            sync_state = 'PENDIENTE',
-            updated_at = :updatedAt
+        SET sync_state = 'SYNCED', remote_id = :remoteId
         WHERE id = :id
-        """,
-    )
-    suspend fun cancel(id: Long, updatedAt: Long): Int
-
-    /** Agenda del día, ordenada por hora (CU3). */
-    @Query("SELECT * FROM appointment WHERE date = :date ORDER BY time")
-    fun observeByDate(date: LocalDate): Flow<List<AppointmentEntity>>
-
-    /** Detalle de una cita con servicio y adicionales. */
-    @Transaction
-    @Query("SELECT * FROM appointment WHERE id = :id")
-    suspend fun getWithDetailsById(id: Long): AppointmentWithDetails?
-
-    @Transaction
-    @Query("SELECT * FROM appointment WHERE id = :id")
-    fun observeWithDetailsById(id: Long): Flow<AppointmentWithDetails?>
-
-    /** Agenda del día con servicio y adicionales resueltos. */
-    @Transaction
-    @Query("SELECT * FROM appointment WHERE date = :date ORDER BY time")
-    fun observeWithDetailsByDate(date: LocalDate): Flow<List<AppointmentWithDetails>>
-
-    /**
-     * ¿Ya hay una cita Pendiente o Confirmada en esa fecha y hora?
-     *
-     * Las citas Canceladas no cuentan, por lo que liberan el horario.
-     */
-    @Query(
         """
-        SELECT EXISTS(
-            SELECT 1 FROM appointment
-            WHERE date = :date
-              AND time = :time
-              AND status IN ('PENDIENTE', 'CONFIRMADA')
-        )
-        """,
     )
-    suspend fun isSlotBusy(date: LocalDate, time: LocalTime): Boolean
-
-    /**
-     * Igual que [isSlotBusy], pero ignora la cita que se está reprogramando.
-     */
-    @Query(
-        """
-        SELECT EXISTS(
-            SELECT 1 FROM appointment
-            WHERE date = :date
-              AND time = :time
-              AND status IN ('PENDIENTE', 'CONFIRMADA')
-              AND id != :excludeId
-        )
-        """,
-    )
-    suspend fun isSlotBusyExcluding(
-        date: LocalDate,
-        time: LocalTime,
-        excludeId: Long,
-    ): Boolean
+    suspend fun markSynced(id: Long, remoteId: String): Int
 }

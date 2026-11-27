@@ -1,16 +1,13 @@
 package com.example.turnofacil.ui.admin
 
-import com.example.turnofacil.data.model.Servicio
+import com.example.turnofacil.domain.model.Service
 
-/**
- * Estado inmutable de la pantalla Administración de Servicios (RF8).
- */
 data class ServiceAdminUiState(
-    val servicios: List<Servicio> = emptyList(),
+    val servicios: List<Service> = emptyList(),
     val isLoading: Boolean = false,
-    val servicioEditando: Servicio? = null,
+    val servicioEditando: Service? = null,
     val mostrarDialogoServicio: Boolean = false,
-    val servicioParaBajaLogica: Servicio? = null,
+    val servicioParaBajaLogica: Service? = null,
     val mostrarDialogoBajaLogica: Boolean = false,
     val mensajeError: String? = null,
     val mensajeExito: String? = null,

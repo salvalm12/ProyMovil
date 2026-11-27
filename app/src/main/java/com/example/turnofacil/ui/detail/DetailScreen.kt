@@ -40,6 +40,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.turnofacil.R
 import com.example.turnofacil.data.model.EstadoCita
 import com.example.turnofacil.ui.components.EtiquetaEstado
@@ -51,6 +54,20 @@ import com.example.turnofacil.ui.components.formatearPrecio
  * Muestra información completa del turno, calcula el precio total (Regla 4)
  * y ofrece las acciones Confirmar, Reprogramar y Cancelar (Regla 1 y 3).
  */
+@Composable
+fun DetailScreen(
+    citaIdParam: String,
+    onVolver: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: DetailViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { DetailViewModel(citaIdParam) }
+        }
+    )
+    DetailScreen(viewModel = viewModel, onVolver = onVolver, modifier = modifier)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
@@ -117,7 +134,7 @@ fun DetailScreen(
             }
         } else {
             val servicio = uiState.servicio
-            val adicionalesTexto = if (cita.adicionales.isEmpty()) "—" else cita.adicionales.joinToString(", ")
+            val adicionalesTexto = if (cita.addons.isEmpty()) "—" else cita.addons.joinToString(", ") { it.name }
 
             Column(
                 modifier = Modifier
@@ -154,7 +171,7 @@ fun DetailScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            EtiquetaEstado(estado = cita.estado)
+                            EtiquetaEstado(estado = cita.status)
                         }
 
                         HorizontalDivider()
@@ -196,39 +213,29 @@ fun DetailScreen(
                         // Detalles de la cita
                         FilaDetalle(
                             etiqueta = stringResource(R.string.detail_cliente),
-                            valor = cita.cliente,
+                            valor = cita.customerName,
                         )
                         FilaDetalle(
                             etiqueta = stringResource(R.string.detail_servicio),
-                            valor = servicio?.nombre ?: cita.servicioId,
+                            valor = servicio?.name ?: cita.service.name,
                         )
                         FilaDetalle(
                             etiqueta = stringResource(R.string.detail_tipo_atencion),
-                            valor = stringResource(cita.tipoAtencion.etiqueta),
+                            valor = if (cita.attentionType == com.example.turnofacil.domain.model.AttentionType.IN_STORE) stringResource(R.string.agendar_tipo_local) else stringResource(R.string.agendar_tipo_domicilio),
                         )
                         FilaDetalle(
                             etiqueta = stringResource(R.string.detail_adicionales),
-                            valor = adicionalesTexto,
+                            valor = if (cita.addons.isEmpty()) "—" else cita.addons.joinToString(", ") { it.name },
                         )
                         FilaDetalle(
                             etiqueta = stringResource(R.string.detail_fecha_hora),
-                            valor = "${cita.fecha} · ${cita.hora}",
+                            valor = "${cita.date} · ${cita.time}",
                         )
-                        FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_estado),
-                            valor = stringResource(cita.estado.etiqueta),
-                        )
-                        if (cita.nota.isNotBlank()) {
-                            FilaDetalle(
-                                etiqueta = stringResource(R.string.detail_nota),
-                                valor = cita.nota,
-                            )
-                        }
                     }
                 }
 
                 // Botones de acción (RF5)
-                if (cita.estado == EstadoCita.PENDIENTE) {
+                if (cita.status == com.example.turnofacil.domain.model.AppointmentStatus.PENDING) {
                     Button(
                         onClick = { viewModel.confirmarCita() },
                         modifier = Modifier.fillMaxWidth(),
@@ -237,7 +244,7 @@ fun DetailScreen(
                     }
                 }
 
-                if (cita.estado != EstadoCita.CANCELADA) {
+                if (cita.status != com.example.turnofacil.domain.model.AppointmentStatus.CANCELED) {
                     OutlinedButton(
                         onClick = {
                             if (onReprogramarExterna != null) {
@@ -269,8 +276,8 @@ fun DetailScreen(
 
     if (uiState.mostrarDialogoReprogramar && uiState.cita != null) {
         DialogoReprogramarCita(
-            fechaActual = uiState.cita?.fecha ?: "Hoy",
-            horaActual = uiState.cita?.hora ?: "10:00",
+            fechaActual = uiState.cita?.date?.toString() ?: "Hoy",
+            horaActual = uiState.cita?.time?.toString() ?: "10:00",
             onDismiss = { viewModel.cerrarDialogoReprogramar() },
             onGuardar = { nuevaFecha, nuevaHora ->
                 viewModel.reprogramarCita(nuevaFecha, nuevaHora)

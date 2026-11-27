@@ -1,83 +1,65 @@
 package com.example.turnofacil.data.demo
 
-import com.example.turnofacil.data.model.Cita
-import com.example.turnofacil.data.model.EstadoCita
-import com.example.turnofacil.data.model.Servicio
-import com.example.turnofacil.data.model.TipoAtencion
+import com.example.turnofacil.domain.model.Addon
+import com.example.turnofacil.domain.model.Appointment
+import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.domain.model.AttentionType
+import com.example.turnofacil.domain.model.Service
+import java.time.LocalDate
+import java.time.LocalTime
 
-/**
- * Datos de demostración para bosquejar las pantallas.
- * Más adelante serán reemplazados por el repositorio (Room + API web).
- */
 object DatosDemo {
 
-    val servicios: List<Servicio> = listOf(
-        Servicio("s1", "Corte de cabello", 150.0, 30),
-        Servicio("s2", "Corte + barba", 220.0, 45),
-        Servicio("s3", "Diseño de ceja", 60.0, 15),
-        Servicio("s4", "Tinte", 380.0, 60),
-        Servicio("s5", "Tratamiento capilar", 250.0, 40),
+    val servicios: List<Service> = listOf(
+        Service(id = 1, name = "Corte de cabello", price = 150.0, durationMin = 30),
+        Service(id = 2, name = "Corte + barba", price = 220.0, durationMin = 45),
+        Service(id = 3, name = "Diseño de ceja", price = 60.0, durationMin = 15),
+        Service(id = 4, name = "Tinte", price = 380.0, durationMin = 60),
+        Service(id = 5, name = "Tratamiento capilar", price = 250.0, durationMin = 40)
     )
 
-    data class AdicionalDemo(val nombre: String, val precio: Double)
-
-    val adicionales: List<AdicionalDemo> = listOf(
-        AdicionalDemo("Lavado", 50.0),
-        AdicionalDemo("Diseño de ceja", 60.0),
-        AdicionalDemo("Tratamiento", 100.0),
-        AdicionalDemo("Barba", 80.0),
+    val adicionales: List<Addon> = listOf(
+        Addon(id = 1, name = "Lavado", price = 50.0),
+        Addon(id = 2, name = "Diseño de ceja", price = 60.0),
+        Addon(id = 3, name = "Tratamiento", price = 100.0),
+        Addon(id = 4, name = "Barba", price = 80.0)
     )
 
-    val citas: List<Cita> = listOf(
-        Cita(
-            id = "c1",
-            cliente = "Ana López",
-            servicioId = "s1",
-            tipoAtencion = TipoAtencion.LOCAL,
-            adicionales = listOf("Lavado"),
-            hora = "09:00",
-            fecha = "Hoy",
-            estado = EstadoCita.CONFIRMADA,
-            nota = "Cliente frecuente",
+    val citas: List<Appointment> = listOf(
+        Appointment(
+            id = 1,
+            service = servicios[0],
+            addons = listOf(adicionales[0]),
+            customerName = "Ana López",
+            attentionType = AttentionType.IN_STORE,
+            date = LocalDate.now(),
+            time = LocalTime.of(9, 0),
+            status = AppointmentStatus.CONFIRMED,
+            totalPrice = 200.0
         ),
-        Cita(
-            id = "c2",
-            cliente = "Carlos Ramírez",
-            servicioId = "s2",
-            tipoAtencion = TipoAtencion.LOCAL,
-            adicionales = listOf("Diseño de ceja"),
-            hora = "10:30",
-            fecha = "Hoy",
-            estado = EstadoCita.PENDIENTE,
-        ),
-        Cita(
-            id = "c3",
-            cliente = "María Torres",
-            servicioId = "s4",
-            tipoAtencion = TipoAtencion.DOMICILIO,
-            adicionales = emptyList(),
-            hora = "12:00",
-            fecha = "Hoy",
-            estado = EstadoCita.PENDIENTE,
-            nota = "Domicilio a dos cuadras",
-        ),
-        Cita(
-            id = "c4",
-            cliente = "Luis Hernández",
-            servicioId = "s5",
-            tipoAtencion = TipoAtencion.LOCAL,
-            adicionales = listOf("Lavado", "Tratamiento"),
-            hora = "16:00",
-            fecha = "Hoy",
-            estado = EstadoCita.CONFIRMADA,
-        ),
+        Appointment(
+            id = 2,
+            service = servicios[1],
+            addons = listOf(adicionales[1]),
+            customerName = "Carlos Ramírez",
+            attentionType = AttentionType.IN_STORE,
+            date = LocalDate.now(),
+            time = LocalTime.of(10, 30),
+            status = AppointmentStatus.PENDING,
+            totalPrice = 280.0
+        )
     )
 
-    fun servicioPorId(id: String): Servicio? = servicios.firstOrNull { it.id == id }
+    fun servicioPorId(id: String): Service? {
+        val idLong = id.toLongOrNull() ?: return null
+        return servicios.firstOrNull { it.id == idLong }
+    }
 
-    fun citaPorId(id: String): Cita? = citas.firstOrNull { it.id == id }
+    fun citaPorId(id: String): Appointment? {
+        val idLong = id.toLongOrNull() ?: return null
+        return citas.firstOrNull { it.id == idLong }
+    }
 
-    /** Servicios adicionales que se pueden marcar con Checkbox al agendar. */
     val serviciosAdicionales: List<String>
-        get() = adicionales.map { it.nombre }
+        get() = adicionales.map { it.name }
 }

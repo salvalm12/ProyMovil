@@ -23,6 +23,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -59,18 +60,31 @@ import com.example.turnofacil.ui.viewmodel.AgendarCitaUiState
 fun AgendarCitaScreen(
     uiState: AgendarCitaUiState,
     onNombreChange: (String) -> Unit,
-    onServicioChange: (Servicio) -> Unit,
-    onTipoAtencionChange: (TipoAtencion) -> Unit,
+    onServicioChange: (com.example.turnofacil.domain.model.Service) -> Unit,
+    onTipoAtencionChange: (com.example.turnofacil.domain.model.AttentionType) -> Unit,
     onAdicionalToggle: (Adicional) -> Unit,
     onHoraChange: (String) -> Unit,
     onConfirmar: () -> Unit,
+    onVolver: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var menuServicios by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.agendar_titulo)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.agendar_titulo)) },
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.accion_volver),
+                        )
+                    }
+                }
+            )
+        },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -124,9 +138,9 @@ fun AgendarCitaScreen(
                         ) {
                             Text(
                                 text = uiState.servicioSeleccionado?.let {
-                                    "${it.nombre} — " + stringResource(
+                                    "${it.name} — " + stringResource(
                                         R.string.precio_formato,
-                                        formatearPrecio(it.precio),
+                                        formatearPrecio(it.price),
                                     )
                                 } ?: stringResource(R.string.agendar_seleccionar_servicio),
                                 modifier = Modifier.weight(1f),
@@ -140,9 +154,9 @@ fun AgendarCitaScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            "${servicio.nombre} — " + stringResource(
+                                            "${servicio.name} — " + stringResource(
                                                 R.string.precio_formato,
-                                                formatearPrecio(servicio.precio),
+                                                formatearPrecio(servicio.price),
                                             ),
                                         )
                                     },
@@ -163,13 +177,13 @@ fun AgendarCitaScreen(
                     Column {
                         FilaRadio(
                             texto = stringResource(R.string.agendar_tipo_local),
-                            seleccionado = uiState.tipoAtencion == TipoAtencion.LOCAL,
-                            onClick = { onTipoAtencionChange(TipoAtencion.LOCAL) },
+                            seleccionado = uiState.tipoAtencion == com.example.turnofacil.domain.model.AttentionType.IN_STORE,
+                            onClick = { onTipoAtencionChange(com.example.turnofacil.domain.model.AttentionType.IN_STORE) },
                         )
                         FilaRadio(
                             texto = stringResource(R.string.agendar_tipo_domicilio),
-                            seleccionado = uiState.tipoAtencion == TipoAtencion.DOMICILIO,
-                            onClick = { onTipoAtencionChange(TipoAtencion.DOMICILIO) },
+                            seleccionado = uiState.tipoAtencion == com.example.turnofacil.domain.model.AttentionType.AT_HOME,
+                            onClick = { onTipoAtencionChange(com.example.turnofacil.domain.model.AttentionType.AT_HOME) },
                         )
                     }
 

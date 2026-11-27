@@ -1,19 +1,28 @@
 package com.example.turnofacil.data.repository
 
-import com.example.turnofacil.data.model.Cita
-import com.example.turnofacil.data.model.EstadoCita
+import com.example.turnofacil.domain.model.Appointment
+import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.domain.model.AttentionType
+import com.example.turnofacil.domain.model.Result
+import com.example.turnofacil.domain.model.SyncSummary
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.time.LocalTime
 
-/**
- * Interfaz del repositorio para la gestión de citas/turnos.
- */
 interface AppointmentRepository {
-    fun getCitas(): Flow<List<Cita>>
-    fun getCitasPorFecha(fecha: String): Flow<List<Cita>>
-    suspend fun getCitaPorId(id: String): Cita?
-    suspend fun cambiarEstadoCita(id: String, nuevoEstado: EstadoCita): Boolean
-    suspend fun reprogramarCita(id: String, nuevaFecha: String, nuevaHora: String): Result<Unit>
-    suspend fun agregarCita(cita: Cita): Result<Unit>
-    fun tieneCitasAsociadasAServicio(servicioId: String): Boolean
-    fun estaSincronizado(): Flow<Boolean>
+    fun observeByDate(date: LocalDate): Flow<List<Appointment>>
+    fun observe(id: Long): Flow<Appointment?>
+    suspend fun isSlotFree(date: LocalDate, time: LocalTime, ignoreId: Long = 0): Boolean
+    suspend fun book(
+        serviceId: Long,
+        customerName: String,
+        attentionType: AttentionType,
+        addonIds: Set<Long>,
+        date: LocalDate,
+        time: LocalTime
+    ): Result<Long>
+    suspend fun updateStatus(id: Long, status: AppointmentStatus): Result<Unit>
+    suspend fun reschedule(id: Long, date: LocalDate, time: LocalTime): Result<Unit>
+    suspend fun cancel(id: Long): Result<Unit>
+    suspend fun sync(): Result<SyncSummary>
 }

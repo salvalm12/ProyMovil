@@ -121,23 +121,23 @@ fun ServiciosScreen(
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onAgendar(servicio.id) },
+                                        .clickable { onAgendar(servicio.id.toString()) },
                                 ) {
                                     ListItem(
                                         headlineContent = {
                                             Text(
-                                                text = servicio.nombre,
+                                                text = servicio.name,
                                                 fontWeight = FontWeight.SemiBold,
                                             )
                                         },
                                         supportingContent = {
-                                            Text(stringResource(R.string.servicios_duracion, servicio.duracionMin))
+                                            Text(stringResource(R.string.servicios_duracion, servicio.durationMin))
                                         },
                                         trailingContent = {
                                             Text(
                                                 text = stringResource(
                                                     R.string.precio_formato,
-                                                    formatearPrecio(servicio.precio),
+                                                    formatearPrecio(servicio.price),
                                                 ),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = MaterialTheme.colorScheme.primary,

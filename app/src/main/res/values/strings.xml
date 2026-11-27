@@ -6,6 +6,7 @@
     <string name="nav_servicios">Servicios</string>
     <string name="nav_agendar">Agendar</string>
     <string name="nav_agenda">Agenda</string>
+    <string name="nav_admin">Administración</string>
     <string name="nav_configuracion">Configuración</string>
 
     <!-- Acciones comunes -->
@@ -116,16 +117,12 @@
     <string name="admin_subtitulo">Alta, edición y baja de servicios</string>
     <string name="admin_nuevo_servicio">Nuevo servicio</string>
     <string name="admin_editar_servicio">Editar servicio</string>
-    <string name="admin_nombre">Nombre</string>
-    <string name="admin_precio">Precio</string>
-    <string name="admin_duracion">Duración (min)</string>
-    <string name="admin_disponible">Disponible</string>
-    <string name="admin_inactivo">Inactivo</string>
-    <string name="admin_eliminar_servicio">Eliminar servicio</string>
     <string name="admin_nombre">Nombre del servicio</string>
     <string name="admin_precio">Precio ($)</string>
     <string name="admin_duracion">Duración (minutos)</string>
     <string name="admin_disponible">Disponible / Activo</string>
+    <string name="admin_inactivo">Inactivo</string>
+    <string name="admin_eliminar_servicio">Eliminar servicio</string>
     <string name="admin_estado_activo">Activo</string>
     <string name="admin_estado_inactivo">Inactivo (Baja lógica)</string>
     <string name="admin_baja_logica_mensaje">Este servicio tiene citas asociadas. Se marcará como inactivo (baja lógica) para conservar el historial.</string>

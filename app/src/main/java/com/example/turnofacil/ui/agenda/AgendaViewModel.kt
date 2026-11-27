@@ -2,23 +2,18 @@ package com.example.turnofacil.ui.agenda
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.turnofacil.data.container.DefaultAppContainer
-import com.example.turnofacil.data.model.EstadoCita
+import com.example.turnofacil.data.fake.FakeAppointmentRepository
 import com.example.turnofacil.data.repository.AppointmentRepository
+import com.example.turnofacil.domain.model.AppointmentStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-/**
- * ViewModel para la pantalla de Agenda del día (RF4).
- * Maneja el filtro por fecha, filtro por estado (Pendiente / Confirmado),
- * la ordenación por hora y el estado de sincronización.
- */
 class AgendaViewModel(
-    private val appointmentRepository: AppointmentRepository = DefaultAppContainer().appointmentRepository
+    private val appointmentRepository: AppointmentRepository = FakeAppointmentRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AgendaUiState())
@@ -30,28 +25,16 @@ class AgendaViewModel(
 
     private fun observarAgenda() {
         viewModelScope.launch {
-            combine(
-                appointmentRepository.getCitas(),
-                appointmentRepository.estaSincronizado()
-            ) { todasLasCitas, sync ->
+            val date = LocalDate.now()
+            appointmentRepository.observeByDate(date).collect { todasLasCitas ->
                 val filtroEstado = _uiState.value.estadoFiltro
-                val filtroFecha = _uiState.value.fechaFiltro
-
                 val citasFiltradas = todasLasCitas
-                    .filter { cita ->
-                        val fechaCoincide = filtroFecha.equals("Hoy", ignoreCase = true) ||
-                                cita.fecha.equals(filtroFecha, ignoreCase = true)
-                        val estadoCoincide = filtroEstado == null || cita.estado == filtroEstado
-                        fechaCoincide && estadoCoincide
-                    }
-                    .sortedBy { it.hora } // Ordenada por hora según RF4
+                    .filter { cita -> filtroEstado == null || cita.status == filtroEstado }
+                    .sortedBy { it.time }
 
-                Pair(citasFiltradas, sync)
-            }.collect { (citas, sync) ->
                 _uiState.update { current ->
                     current.copy(
-                        citas = citas,
-                        estaSincronizado = sync,
+                        citas = citasFiltradas,
                         isLoading = false
                     )
                 }
@@ -59,24 +42,27 @@ class AgendaViewModel(
         }
     }
 
-    fun filtrarPorEstado(estado: EstadoCita?) {
+    fun filtrarPorEstado(estado: AppointmentStatus?) {
         _uiState.update { it.copy(estadoFiltro = estado) }
+        observarAgenda()
     }
 
     fun seleccionarFecha(fecha: String) {
         _uiState.update { it.copy(fechaFiltro = fecha) }
+        observarAgenda()
     }
 
     fun confirmarCita(citaId: String) {
         viewModelScope.launch {
-            appointmentRepository.cambiarEstadoCita(citaId, EstadoCita.CONFIRMADA)
+            val idLong = citaId.toLongOrNull() ?: return@launch
+            appointmentRepository.updateStatus(idLong, AppointmentStatus.CONFIRMED)
         }
     }
 
     fun cancelarCita(citaId: String) {
         viewModelScope.launch {
-            // Regla de negocio 3: Cancelar cita libera su horario
-            appointmentRepository.cambiarEstadoCita(citaId, EstadoCita.CANCELADA)
+            val idLong = citaId.toLongOrNull() ?: return@launch
+            appointmentRepository.cancel(idLong)
         }
     }
 }

@@ -1,15 +1,17 @@
 package com.example.turnofacil.data.repository
 
-import com.example.turnofacil.data.model.Servicio
+import com.example.turnofacil.domain.model.Addon
+import com.example.turnofacil.domain.model.Result
+import com.example.turnofacil.domain.model.Service
+import com.example.turnofacil.domain.model.SyncSummary
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Interfaz del repositorio para la administración de servicios.
- */
 interface ServiceRepository {
-    fun getServicios(): Flow<List<Servicio>>
-    suspend fun getServicioPorId(id: String): Servicio?
-    suspend fun agregarServicio(servicio: Servicio)
-    suspend fun actualizarServicio(servicio: Servicio)
-    suspend fun eliminarServicio(id: String): Boolean
+    fun observeActive(): Flow<List<Service>>
+    fun observe(id: Long): Flow<Service?>
+    fun observeAddons(): Flow<List<Addon>>
+    suspend fun create(service: Service): Result<Long>
+    suspend fun update(service: Service): Result<Unit>
+    suspend fun deactivate(id: Long): Result<Unit>
+    suspend fun sync(): Result<SyncSummary>
 }

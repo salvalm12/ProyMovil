@@ -5,11 +5,6 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.turnofacil.domain.model.SyncState
 
-/**
- * Servicio ofrecido por el negocio.
- *
- * La baja es lógica (`active = false`) para no perder el historial de citas.
- */
 @Entity(tableName = "service")
 data class ServiceEntity(
     @PrimaryKey(autoGenerate = true)
@@ -22,7 +17,7 @@ data class ServiceEntity(
     val durationMin: Int,
     val active: Boolean = true,
     @ColumnInfo(name = "sync_state")
-    val syncState: SyncState = SyncState.PENDIENTE,
+    val syncState: SyncState = SyncState.PENDING_CREATE,
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis(),
 )

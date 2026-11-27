@@ -40,14 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.turnofacil.R
-import com.example.turnofacil.data.model.Servicio
+import com.example.turnofacil.domain.model.Service
 import com.example.turnofacil.ui.components.formatearPrecio
-import java.util.UUID
 
-/**
- * Pantalla de Administración de Servicios (RF8).
- * Permite la alta, edición y baja lógica (Regla 6) de los servicios ofrecidos por el negocio.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServiceAdminScreen(
@@ -58,18 +53,9 @@ fun ServiceAdminScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val strErrorNombre = stringResource(R.string.admin_error_nombre_vacio)
-    val strErrorPrecio = stringResource(R.string.admin_error_precio_invalido)
-    val strErrorDuracion = stringResource(R.string.admin_error_duracion_invalida)
-
-    LaunchedEffect(uiState.mensajeError) {
-        uiState.mensajeError?.let { key ->
-            val msg = when (key) {
-                "admin_error_nombre_vacio" -> strErrorNombre
-                "admin_error_precio_invalido" -> strErrorPrecio
-                "admin_error_duracion_invalida" -> strErrorDuracion
-                else -> key
-            }
+    LaunchedEffect(uiState.mensajeError, uiState.mensajeExito) {
+        val msg = uiState.mensajeError ?: uiState.mensajeExito
+        if (msg != null) {
             snackbarHostState.showSnackbar(msg)
             viewModel.limpiarMensajes()
         }
@@ -123,10 +109,10 @@ fun ServiceAdminScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = servicio.nombre,
+                                    text = servicio.name,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                if (!servicio.activo) {
+                                if (!servicio.active) {
                                     Text(
                                         text = "(${stringResource(R.string.admin_estado_inactivo)})",
                                         style = MaterialTheme.typography.labelSmall,
@@ -139,10 +125,10 @@ fun ServiceAdminScreen(
                             Text(
                                 text = stringResource(
                                     R.string.precio_formato,
-                                    formatearPrecio(servicio.precio),
+                                    formatearPrecio(servicio.price),
                                 ) + " · " + stringResource(
                                     R.string.servicios_duracion,
-                                    servicio.duracionMin,
+                                    servicio.durationMin,
                                 ),
                             )
                         },
@@ -197,18 +183,18 @@ fun ServiceAdminScreen(
 
 @Composable
 private fun DialogoFormularioServicio(
-    servicio: Servicio?,
+    servicio: Service?,
     onDismiss: () -> Unit,
-    onGuardar: (Servicio) -> Unit,
+    onGuardar: (Service) -> Unit,
 ) {
-    var nombre by remember { mutableStateOf(servicio?.nombre ?: "") }
+    var nombre by remember { mutableStateOf(servicio?.name ?: "") }
     var precio by remember {
-        mutableStateOf(servicio?.let { formatearPrecio(it.precio) } ?: "")
+        mutableStateOf(servicio?.let { formatearPrecio(it.price) } ?: "")
     }
     var duracion by remember {
-        mutableStateOf(servicio?.duracionMin?.toString() ?: "30")
+        mutableStateOf(servicio?.durationMin?.toString() ?: "30")
     }
-    var activo by remember { mutableStateOf(servicio?.activo ?: true) }
+    var activo by remember { mutableStateOf(servicio?.active ?: true) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -256,12 +242,12 @@ private fun DialogoFormularioServicio(
             TextButton(
                 onClick = {
                     onGuardar(
-                        Servicio(
-                            id = servicio?.id ?: UUID.randomUUID().toString(),
-                            nombre = nombre.trim(),
-                            precio = precio.replace(',', '.').toDoubleOrNull() ?: 0.0,
-                            duracionMin = duracion.toIntOrNull() ?: 0,
-                            activo = activo,
+                        Service(
+                            id = servicio?.id ?: 0L,
+                            name = nombre.trim(),
+                            price = precio.replace(',', '.').toDoubleOrNull() ?: 0.0,
+                            durationMin = duracion.toIntOrNull() ?: 0,
+                            active = activo,
                         )
                     )
                 },

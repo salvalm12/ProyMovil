@@ -15,24 +15,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.turnofacil.R
-import com.example.turnofacil.data.model.EstadoCita
+import com.example.turnofacil.domain.model.AppointmentStatus
 import java.util.Locale
 
-/** Formatea un precio con dos decimales. */
 fun formatearPrecio(precio: Double): String =
     String.format(Locale.getDefault(), "%.2f", precio)
 
-/** Tarjeta con un valor grande y una etiqueta, usada en el resumen del inicio. */
 @Composable
 fun TarjetaResumen(
     valor: String,
@@ -56,7 +52,6 @@ fun TarjetaResumen(
     }
 }
 
-/** Botón ancho con icono y texto, usado para las acciones rápidas. */
 @Composable
 fun BotonAccion(
     texto: String,
@@ -75,30 +70,31 @@ fun BotonAccion(
     }
 }
 
-/** Chip que muestra el estado de una cita con un color según su valor. */
 @Composable
-fun EtiquetaEstado(estado: EstadoCita, modifier: Modifier = Modifier) {
+fun EtiquetaEstado(estado: AppointmentStatus, modifier: Modifier = Modifier) {
     val container: Color
     val content: Color
+    val labelRes: Int
     when (estado) {
-        EstadoCita.PENDIENTE -> {
+        AppointmentStatus.PENDING -> {
             container = MaterialTheme.colorScheme.tertiaryContainer
             content = MaterialTheme.colorScheme.onTertiaryContainer
+            labelRes = R.string.estado_pendiente
         }
-
-        EstadoCita.CONFIRMADA -> {
+        AppointmentStatus.CONFIRMED -> {
             container = MaterialTheme.colorScheme.primaryContainer
             content = MaterialTheme.colorScheme.onPrimaryContainer
+            labelRes = R.string.estado_confirmada
         }
-
-        EstadoCita.CANCELADA -> {
+        AppointmentStatus.CANCELED -> {
             container = MaterialTheme.colorScheme.errorContainer
             content = MaterialTheme.colorScheme.onErrorContainer
+            labelRes = R.string.estado_cancelada
         }
     }
     AssistChip(
         onClick = {},
-        label = { Text(stringResource(estado.etiqueta)) },
+        label = { Text(stringResource(labelRes)) },
         colors = AssistChipDefaults.assistChipColors(
             containerColor = container,
             labelColor = content,
@@ -107,7 +103,6 @@ fun EtiquetaEstado(estado: EstadoCita, modifier: Modifier = Modifier) {
     )
 }
 
-/** Par etiqueta / valor para la pantalla de detalle. */
 @Composable
 fun FilaDetalle(etiqueta: String, valor: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
@@ -120,46 +115,5 @@ fun FilaDetalle(etiqueta: String, valor: String, modifier: Modifier = Modifier) 
             text = valor,
             style = MaterialTheme.typography.bodyLarge,
         )
-    }
-}
-
-/** Indicador del estado de conexión y sincronización. */
-@Composable
-fun EstadoConexion(conectado: Boolean, modifier: Modifier = Modifier) {
-    val container = if (conectado) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.errorContainer
-    }
-    val content = if (conectado) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onErrorContainer
-    }
-    Surface(
-        color = container,
-        contentColor = content,
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(painterResource(R.drawable.ic_sync), contentDescription = null)
-            Column {
-                Text(
-                    text = stringResource(
-                        if (conectado) R.string.inicio_conectado else R.string.inicio_sin_conexion
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.inicio_sync_pendiente),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
     }
 }
