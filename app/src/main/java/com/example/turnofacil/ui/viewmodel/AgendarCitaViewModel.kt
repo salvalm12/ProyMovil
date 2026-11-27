@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.viewmodel
 
+/** ViewModel que administra el proceso y validación al agendar citas. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.turnofacil.data.repository.AppointmentRepository

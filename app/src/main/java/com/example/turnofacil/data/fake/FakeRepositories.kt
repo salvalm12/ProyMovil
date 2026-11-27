@@ -1,3 +1,4 @@
+// Repositorios falsos en memoria para pruebas y previsualizaciones sin base de datos.
 package com.example.turnofacil.data.fake
 
 import com.example.turnofacil.data.repository.AppointmentRepository

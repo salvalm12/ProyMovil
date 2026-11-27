@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.admin
 
+/** Estado de UI para la pantalla de administración de servicios. */
+
 import com.example.turnofacil.domain.model.Service
 
 data class ServiceAdminUiState(

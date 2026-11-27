@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.repository
 
+/** Implementación de repositorios basados en Room para persistencia local robusta. */
+
 import androidx.room.withTransaction
 import com.example.turnofacil.data.local.TurnoDatabase
 import com.example.turnofacil.data.local.entity.AppointmentAddonCrossRef

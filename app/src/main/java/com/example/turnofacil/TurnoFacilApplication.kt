@@ -1,5 +1,7 @@
 package com.example.turnofacil
 
+/** Clase de aplicación Android para inicializar dependencias y tareas en segundo plano. */
+
 import android.app.Application
 import com.example.turnofacil.data.AppContainer
 import com.example.turnofacil.data.sync.SyncScheduler

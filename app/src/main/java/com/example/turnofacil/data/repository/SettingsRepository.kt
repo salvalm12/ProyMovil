@@ -1,3 +1,4 @@
+// Contrato para gestionar la configuración local de idioma y horarios.
 package com.example.turnofacil.data.repository
 
 import com.example.turnofacil.domain.model.BusinessHours

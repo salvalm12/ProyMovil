@@ -1,3 +1,4 @@
+// Implementación de SettingsRepository para persistir preferencias y horarios de atención.
 package com.example.turnofacil.data.prefs
 
 import android.content.Context

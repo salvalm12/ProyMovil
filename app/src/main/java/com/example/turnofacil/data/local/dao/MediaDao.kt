@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.dao
 
+/** Objeto de acceso a datos DAO para gestionar archivos multimedia en Room. */
+
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert

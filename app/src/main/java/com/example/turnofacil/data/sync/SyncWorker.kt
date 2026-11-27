@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.sync
 
+/** Worker de WorkManager para ejecutar la sincronización periódica de datos. */
+
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters

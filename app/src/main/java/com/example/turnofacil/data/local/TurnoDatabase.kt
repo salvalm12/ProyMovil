@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local
 
+/** Base de datos Room principal de la aplicación para persistencia local. */
+
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters

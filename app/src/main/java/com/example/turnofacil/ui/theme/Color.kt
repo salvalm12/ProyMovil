@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.theme
 
+/** Paleta de colores de Material Design para el tema de la aplicación. */
+
 import androidx.compose.ui.graphics.Color
 
 val Purple80 = Color(0xFFD0BCFF)

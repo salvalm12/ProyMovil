@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.detail
 
+/** ViewModel que gestiona la carga y acciones sobre el detalle de una cita. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.turnofacil.data.fake.FakeAppointmentRepository

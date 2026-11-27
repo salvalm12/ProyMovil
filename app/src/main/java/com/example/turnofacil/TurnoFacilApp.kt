@@ -1,5 +1,7 @@
 package com.example.turnofacil
 
+/** Composable raíz que gestiona la navegación adaptativa y pantallas principales. */
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember

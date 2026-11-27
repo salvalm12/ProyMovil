@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.theme
 
+/** Configuración del tema Material 3 para modos claro y oscuro. */
+
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

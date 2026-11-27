@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local
 
+/** Conversores de tipos de Room para fechas, horas y estados personalizados. */
+
 import androidx.room.TypeConverter
 import com.example.turnofacil.domain.model.AppointmentStatus
 import com.example.turnofacil.domain.model.AttentionType

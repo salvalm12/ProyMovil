@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.screens
 
+/** Pantalla para agendar una nueva cita o turno paso a paso. */
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

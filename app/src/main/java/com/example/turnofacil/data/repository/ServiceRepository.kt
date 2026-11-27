@@ -1,3 +1,4 @@
+// Contrato de repositorio para gestionar el catálogo y sincronización de servicios.
 package com.example.turnofacil.data.repository
 
 import com.example.turnofacil.domain.model.Addon

@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.navigation
 
+/** Host de navegación principal que define las rutas y pantallas de la app. */
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier

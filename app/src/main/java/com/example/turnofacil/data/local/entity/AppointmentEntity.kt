@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.entity
 
+/** Entidad de base de datos para almacenar citas o turnos agendados. */
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey

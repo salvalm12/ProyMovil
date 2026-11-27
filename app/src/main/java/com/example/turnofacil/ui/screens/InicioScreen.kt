@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.screens
 
+/** Pantalla de inicio o dashboard principal de la aplicación. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

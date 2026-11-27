@@ -1,3 +1,4 @@
+// Módulo de red para configurar Retrofit, OkHttp y conversor de serialización.
 package com.example.turnofacil.data.remote
 
 import com.example.turnofacil.BuildConfig

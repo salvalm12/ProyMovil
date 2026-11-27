@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.remote.mapper
 
+/** Funciones de mapeo entre DTOs remotos y modelos de dominio. */
+
 import com.example.turnofacil.data.remote.dto.AddonDto
 import com.example.turnofacil.data.remote.dto.AppointmentDto
 import com.example.turnofacil.data.remote.dto.ServiceDto

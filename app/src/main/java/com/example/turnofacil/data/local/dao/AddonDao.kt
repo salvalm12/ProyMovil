@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.dao
 
+/** Objeto de acceso a datos DAO para gestionar adicionales en Room. */
+
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy

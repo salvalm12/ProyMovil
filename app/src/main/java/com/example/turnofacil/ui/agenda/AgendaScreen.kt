@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.agenda
 
+/** Pantalla de agenda diaria que muestra citas y filtros por estado o fecha. */
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

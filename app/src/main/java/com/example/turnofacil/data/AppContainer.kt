@@ -1,3 +1,4 @@
+// Contenedor principal de inyección de dependencias para bases de datos y repositorios.
 package com.example.turnofacil.data
 
 import android.content.Context

@@ -1,3 +1,4 @@
+// Define los modelos de dominio, enums y tipos de resultado para la aplicación.
 package com.example.turnofacil.domain.model
 
 import java.time.LocalDate

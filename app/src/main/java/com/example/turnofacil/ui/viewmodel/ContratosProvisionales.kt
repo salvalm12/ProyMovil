@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.viewmodel
 
+/** Modelos y contratos provisionales de soporte para ViewModels. */
+
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.Service
 import kotlinx.coroutines.flow.Flow

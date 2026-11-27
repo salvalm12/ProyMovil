@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.remote
 
+/** Implementación remota de fuente de datos usando Retrofit para API REST. */
+
 import com.example.turnofacil.data.remote.dto.StatusDto
 import com.example.turnofacil.data.remote.mapper.toDomain
 import com.example.turnofacil.data.remote.mapper.toDto

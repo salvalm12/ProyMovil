@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.sync
 
+/** Programador de tareas de sincronización en segundo plano con WorkManager. */
+
 import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints

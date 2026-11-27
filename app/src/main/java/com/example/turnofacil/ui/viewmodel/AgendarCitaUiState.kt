@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.viewmodel
 
+/** Estado de UI para el flujo de agendamiento de citas. */
+
 import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.domain.model.Service
 

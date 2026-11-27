@@ -1,3 +1,4 @@
+// Interfaz de fuente de datos remota para consumo de la API REST.
 package com.example.turnofacil.data.remote
 
 import com.example.turnofacil.domain.model.Appointment

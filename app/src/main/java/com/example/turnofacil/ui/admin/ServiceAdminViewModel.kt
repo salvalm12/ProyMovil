@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.admin
 
+/** ViewModel que gestiona la lógica y operaciones de administración de servicios. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.turnofacil.data.fake.FakeServiceRepository

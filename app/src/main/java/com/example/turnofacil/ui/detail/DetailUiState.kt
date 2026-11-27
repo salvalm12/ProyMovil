@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.detail
 
+/** Estado de UI para la pantalla de detalle de una cita. */
+
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.Service
 

@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.remote
 
+/** Interfaz Retrofit que define los endpoints del servicio web REST. */
+
 import com.example.turnofacil.data.remote.dto.AppointmentDto
 import com.example.turnofacil.data.remote.dto.ServiceDto
 import com.example.turnofacil.data.remote.dto.StatusDto

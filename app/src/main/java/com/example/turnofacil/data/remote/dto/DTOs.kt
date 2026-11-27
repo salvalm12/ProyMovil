@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.remote.dto
 
+/** Objetos de transferencia de datos DTO serializables para la API remota. */
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

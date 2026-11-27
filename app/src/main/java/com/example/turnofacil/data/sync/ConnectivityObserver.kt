@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.sync
 
+/** Observador de estado de conectividad a internet mediante flujos corrutinas. */
+
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network

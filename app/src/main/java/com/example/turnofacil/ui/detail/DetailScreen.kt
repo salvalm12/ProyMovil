@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.detail
 
+/** Pantalla de detalle de cita que muestra información completa y opciones. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

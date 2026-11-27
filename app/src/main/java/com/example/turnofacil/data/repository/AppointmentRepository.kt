@@ -1,3 +1,4 @@
+// Contrato de repositorio para gestionar citas, disponibilidad y sincronización.
 package com.example.turnofacil.data.repository
 
 import com.example.turnofacil.domain.model.Appointment

@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.repository
 
+/** Implementación del repositorio de citas combinando fuentes locales y remotas. */
+
 import com.example.turnofacil.data.local.LocalDataSource
 import com.example.turnofacil.data.remote.RemoteDataSource
 import com.example.turnofacil.domain.model.AppError

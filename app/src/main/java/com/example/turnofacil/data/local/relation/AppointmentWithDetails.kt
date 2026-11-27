@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.relation
 
+/** Relación de Room entre citas y sus detalles con adicionales. */
+
 import androidx.room.Embedded
 import androidx.room.Junction
 import androidx.room.Relation

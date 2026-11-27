@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.settings
 
+/** ViewModel que gestiona las preferencias de configuración y sincronización. */
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

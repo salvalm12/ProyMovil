@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.admin
 
+/** Pantalla de administración de servicios y catálogo para administradores. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues

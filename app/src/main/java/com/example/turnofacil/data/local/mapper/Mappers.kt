@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.mapper
 
+/** Funciones de mapeo entre entidades locales Room y modelos de dominio. */
+
 import com.example.turnofacil.data.local.entity.AddonEntity
 import com.example.turnofacil.data.local.entity.AppointmentEntity
 import com.example.turnofacil.data.local.entity.ServiceEntity

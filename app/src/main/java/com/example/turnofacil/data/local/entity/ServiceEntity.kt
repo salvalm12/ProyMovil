@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local.entity
 
+/** Entidad de base de datos para representar los servicios ofrecidos. */
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey

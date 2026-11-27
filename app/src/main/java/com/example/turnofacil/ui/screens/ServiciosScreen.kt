@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.screens
 
+/** Pantalla de catálogo de servicios disponibles para el usuario. */
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

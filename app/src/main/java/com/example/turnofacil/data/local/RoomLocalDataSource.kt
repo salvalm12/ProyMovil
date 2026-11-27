@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.local
 
+/** Implementación de fuente de datos local utilizando Room y base de datos SQLite. */
+
 import androidx.room.withTransaction
 import com.example.turnofacil.data.local.entity.AppointmentAddonCrossRef
 import com.example.turnofacil.data.local.mapper.toDomain

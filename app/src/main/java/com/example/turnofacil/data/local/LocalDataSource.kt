@@ -1,3 +1,4 @@
+// Interfaz de fuente de datos local para operaciones directas en Room.
 package com.example.turnofacil.data.local
 
 import com.example.turnofacil.domain.model.Addon

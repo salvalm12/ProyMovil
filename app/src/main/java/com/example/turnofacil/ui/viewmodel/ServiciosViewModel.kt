@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.viewmodel
 
+/** ViewModel que gestiona la carga del catálogo de servicios. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.turnofacil.data.repository.ServiceRepository

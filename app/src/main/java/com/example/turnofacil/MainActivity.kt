@@ -1,5 +1,7 @@
 package com.example.turnofacil
 
+/** Actividad principal que configura el tema y navegación de la aplicación. */
+
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity

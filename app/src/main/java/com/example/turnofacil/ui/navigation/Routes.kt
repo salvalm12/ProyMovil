@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.navigation
 
+/** Definición de constantes y generadores de rutas de navegación. */
+
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.example.turnofacil.R

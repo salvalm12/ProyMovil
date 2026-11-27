@@ -1,3 +1,4 @@
+// Callback de Room para precargar datos iniciales de servicios y adicionales al crear la base de datos.
 package com.example.turnofacil.data.local
 
 import androidx.room.RoomDatabase

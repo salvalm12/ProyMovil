@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.components
 
+/** Componentes reutilizables de UI para tarjetas, botones y elementos comunes. */
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

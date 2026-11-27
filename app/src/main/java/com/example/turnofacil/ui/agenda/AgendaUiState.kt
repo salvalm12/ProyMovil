@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.agenda
 
+/** Estado de UI para la pantalla de agenda diaria de citas. */
+
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.AppointmentStatus
 

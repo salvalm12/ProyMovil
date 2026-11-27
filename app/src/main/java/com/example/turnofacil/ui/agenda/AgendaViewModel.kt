@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.agenda
 
+/** ViewModel que gestiona la agenda de citas y filtrado temporal. */
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.turnofacil.data.fake.FakeAppointmentRepository

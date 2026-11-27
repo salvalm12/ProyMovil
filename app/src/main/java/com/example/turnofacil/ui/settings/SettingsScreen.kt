@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.settings
 
+/** Pantalla de configuración para idioma, horarios y sincronización. */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

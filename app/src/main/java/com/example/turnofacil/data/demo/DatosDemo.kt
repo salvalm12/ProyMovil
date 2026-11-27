@@ -1,5 +1,7 @@
 package com.example.turnofacil.data.demo
 
+/** Datos de demostración en memoria para pruebas y previsualizaciones de la UI. */
+
 import com.example.turnofacil.domain.model.Addon
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.AppointmentStatus

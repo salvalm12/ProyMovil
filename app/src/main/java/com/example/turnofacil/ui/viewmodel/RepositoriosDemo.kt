@@ -1,5 +1,7 @@
 package com.example.turnofacil.ui.viewmodel
 
+/** Repositorios de demostración y utilidades para datos locales. */
+
 import com.example.turnofacil.data.demo.DatosDemo
 import com.example.turnofacil.domain.model.Appointment
 import com.example.turnofacil.domain.model.AppointmentStatus
