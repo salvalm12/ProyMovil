@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.turnofacil.R
+import com.example.turnofacil.ui.theme.barraSuperiorColores
 import com.example.turnofacil.ui.components.formatearPrecio
 import com.example.turnofacil.ui.viewmodel.ServiciosUiState
 
@@ -43,6 +44,8 @@ fun ServiciosScreen(
     onAgendar: (String?) -> Unit,
     onAdminServicios: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Solo ADMIN ve el botón de administración (permiso ADMINISTRAR_SERVICIOS). */
+    mostrarAdmin: Boolean = true,
 ) {
     val configuration = LocalConfiguration.current
     val columnas = when {
@@ -53,7 +56,7 @@ fun ServiciosScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.servicios_titulo)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.servicios_titulo)) }, colors = barraSuperiorColores()) },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -79,8 +82,10 @@ fun ServiciosScreen(
                     Button(onClick = { onAgendar(null) }, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.servicios_agendar))
                     }
-                    OutlinedButton(onClick = onAdminServicios, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.servicios_admin))
+                    if (mostrarAdmin) {
+                        OutlinedButton(onClick = onAdminServicios, modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.servicios_admin))
+                        }
                     }
                 }
 
@@ -94,13 +99,13 @@ fun ServiciosScreen(
                         }
                     }
 
-                    uiState.error != null -> {
+                    uiState.hayError -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = uiState.error,
+                                text = stringResource(R.string.servicios_error_cargar),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyLarge,
                             )

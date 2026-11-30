@@ -66,6 +66,11 @@ interface AppointmentDao {
     @Query("SELECT * FROM appointment WHERE date = :date ORDER BY time ASC")
     fun observeByDate(date: LocalDate): Flow<List<AppointmentWithDetails>>
 
+    /** "Mis citas" del rol CLIENTE: todas las citas del usuario, de la más próxima a la más lejana. */
+    @Transaction
+    @Query("SELECT * FROM appointment WHERE user_id = :userId ORDER BY date ASC, time ASC")
+    fun observeByUser(userId: Long): Flow<List<AppointmentWithDetails>>
+
     @Transaction
     @Query("SELECT * FROM appointment WHERE id = :id")
     fun observeById(id: Long): Flow<AppointmentWithDetails?>
@@ -73,6 +78,14 @@ interface AppointmentDao {
     @Transaction
     @Query("SELECT * FROM appointment WHERE id = :id")
     suspend fun getById(id: Long): AppointmentWithDetails?
+
+    @Transaction
+    @Query("SELECT * FROM appointment WHERE remote_id = :remoteId LIMIT 1")
+    suspend fun getByRemoteId(remoteId: String): AppointmentWithDetails?
+
+    /** Citas con cambios locales que aún no se suben al servidor (indicador de la Agenda). */
+    @Query("SELECT COUNT(*) FROM appointment WHERE sync_state != 'SYNCED'")
+    fun observePendingCount(): Flow<Int>
 
     @Transaction
     @Query("SELECT * FROM appointment WHERE sync_state != 'SYNCED'")

@@ -30,6 +30,8 @@ enum class WindowSizeCategory {
 @Composable
 fun AdaptiveNavigation(
     windowSizeCategory: WindowSizeCategory,
+    /** Solo las pestañas permitidas para el rol del usuario (TopLevelDestination.visiblesPara). */
+    destinos: List<TopLevelDestination>,
     currentRoute: String?,
     onNavigateToDestination: (TopLevelDestination) -> Unit,
     content: @Composable () -> Unit
@@ -39,7 +41,7 @@ fun AdaptiveNavigation(
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        TopLevelDestination.entries.forEach { dest ->
+                        destinos.forEach { dest ->
                             val selected = currentRoute == dest.route
                             NavigationBarItem(
                                 selected = selected,
@@ -59,7 +61,7 @@ fun AdaptiveNavigation(
         WindowSizeCategory.MEDIUM -> {
             Row(modifier = Modifier.fillMaxSize()) {
                 NavigationRail {
-                    TopLevelDestination.entries.forEach { dest ->
+                    destinos.forEach { dest ->
                         val selected = currentRoute == dest.route
                         NavigationRailItem(
                             selected = selected,
@@ -78,7 +80,7 @@ fun AdaptiveNavigation(
             PermanentNavigationDrawer(
                 drawerContent = {
                     PermanentDrawerSheet(modifier = Modifier.width(240.dp)) {
-                        TopLevelDestination.entries.forEach { dest ->
+                        destinos.forEach { dest ->
                             val selected = currentRoute == dest.route
                             NavigationDrawerItem(
                                 label = { Text(stringResource(dest.labelRes)) },

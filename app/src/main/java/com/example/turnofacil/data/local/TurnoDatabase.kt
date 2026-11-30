@@ -10,15 +10,19 @@ import com.example.turnofacil.data.local.dao.AppointmentDao
 import com.example.turnofacil.data.local.dao.MediaDao
 import com.example.turnofacil.data.local.dao.NotificationDao
 import com.example.turnofacil.data.local.dao.ServiceDao
+import com.example.turnofacil.data.local.dao.UserDao
 import com.example.turnofacil.data.local.entity.AddonEntity
 import com.example.turnofacil.data.local.entity.AppointmentAddonCrossRef
 import com.example.turnofacil.data.local.entity.AppointmentEntity
 import com.example.turnofacil.data.local.entity.MediaEntity
 import com.example.turnofacil.data.local.entity.NotificationEntity
 import com.example.turnofacil.data.local.entity.ServiceEntity
+import com.example.turnofacil.data.local.entity.UserEntity
 
 /**
- * Base de datos local de TurnoFácil (versión 1).
+ * Base de datos local de TurnoFácil.
+ * - Versión 1: servicios, adicionales, citas, notificaciones y multimedia.
+ * - Versión 2: usuarios y dueño de cada cita (ver Migraciones.kt).
  *
  * No se crea ninguna instancia/singleton aquí: el `AppContainer` (Integrante 2)
  * es quien construye la base con `Room.databaseBuilder(...)`. Esto mantiene la
@@ -32,8 +36,9 @@ import com.example.turnofacil.data.local.entity.ServiceEntity
         AppointmentAddonCrossRef::class,
         NotificationEntity::class,
         MediaEntity::class,
+        UserEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -48,4 +53,6 @@ abstract class TurnoDatabase : RoomDatabase() {
     abstract fun notificationDao(): NotificationDao
 
     abstract fun mediaDao(): MediaDao
+
+    abstract fun userDao(): UserDao
 }

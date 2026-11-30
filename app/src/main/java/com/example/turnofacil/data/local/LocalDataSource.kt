@@ -15,10 +15,13 @@ import java.time.LocalTime
 
 interface LocalDataSource {
     fun observeActiveServices(): Flow<List<Service>>
+    fun observeAllServices(): Flow<List<Service>>
     fun observeService(id: Long): Flow<Service?>
     fun observeAddons(): Flow<List<Addon>>
     fun observeAppointmentsByDate(date: LocalDate): Flow<List<Appointment>>
+    fun observeAppointmentsByUser(userId: Long): Flow<List<Appointment>>
     fun observeAppointment(id: Long): Flow<Appointment?>
+    fun observePendingSyncCount(): Flow<Int>
     suspend fun countActiveAt(date: LocalDate, time: LocalTime, ignoreId: Long = 0): Int
     suspend fun saveService(service: Service, state: SyncState): Long
     suspend fun deactivateService(id: Long)

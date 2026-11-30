@@ -1,6 +1,6 @@
 package com.example.turnofacil.ui.detail
 
-/** Pantalla de detalle de cita que muestra información completa y opciones. */
+/** Pantalla de detalle de cita: información completa, desglose de precio y acciones (RF5). */
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,18 +11,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,7 +33,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,65 +43,51 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.turnofacil.R
-import com.example.turnofacil.data.model.EstadoCita
+import com.example.turnofacil.ui.theme.barraSuperiorColores
+import com.example.turnofacil.domain.model.AppointmentStatus
+import com.example.turnofacil.domain.model.AttentionType
 import com.example.turnofacil.ui.components.EtiquetaEstado
 import com.example.turnofacil.ui.components.FilaDetalle
+import com.example.turnofacil.ui.components.SelectorFechaDialog
+import com.example.turnofacil.ui.components.SelectorHoraDialog
+import com.example.turnofacil.ui.components.formatearFecha
+import com.example.turnofacil.ui.components.formatearHora
 import com.example.turnofacil.ui.components.formatearPrecio
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
- * Pantalla de Detalle de Cita (RF5).
- * Muestra información completa del turno, calcula el precio total (Regla 4)
- * y ofrece las acciones Confirmar, Reprogramar y Cancelar (Regla 1 y 3).
+ * @param onVolver null cuando la pantalla se muestra como panel derecho de la Agenda en
+ *   tablet (no hay a dónde regresar, así que se oculta la flecha).
  */
-@Composable
-fun DetailScreen(
-    citaIdParam: String,
-    onVolver: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val viewModel: DetailViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { DetailViewModel(citaIdParam) }
-        }
-    )
-    DetailScreen(viewModel = viewModel, onVolver = onVolver, modifier = modifier)
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     viewModel: DetailViewModel,
-    onVolver: () -> Unit,
-    onReprogramarExterna: (() -> Unit)? = null,
+    onVolver: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    puedeConfirmar: Boolean = true,
+    puedeReprogramar: Boolean = true,
+    puedeCancelar: Boolean = true,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val strErrorHorarioOcupado = stringResource(R.string.detail_error_horario_ocupado)
-    val strExitoConfirmada = stringResource(R.string.detail_exito_confirmada)
-    val strExitoCancelada = stringResource(R.string.detail_exito_cancelada)
-    val strExitoReprogramada = stringResource(R.string.detail_exito_reprogramada)
+    val textos = mapOf(
+        MensajeDetalle.CONFIRMADA to stringResource(R.string.detail_exito_confirmada),
+        MensajeDetalle.CANCELADA to stringResource(R.string.detail_exito_cancelada),
+        MensajeDetalle.REPROGRAMADA to stringResource(R.string.detail_exito_reprogramada),
+        MensajeDetalle.HORARIO_OCUPADO to stringResource(R.string.detail_error_horario_ocupado),
+        MensajeDetalle.FUERA_HORARIO to stringResource(R.string.agendar_error_fuera_horario),
+        MensajeDetalle.ERROR to stringResource(R.string.error_generico),
+    )
 
-    LaunchedEffect(uiState.error, uiState.mensajeExito) {
-        uiState.error?.let { err ->
-            val msg = if (err.contains("ocupado", ignoreCase = true)) strErrorHorarioOcupado else err
-            snackbarHostState.showSnackbar(msg)
+    LaunchedEffect(uiState.mensaje) {
+        uiState.mensaje?.let { mensaje ->
             viewModel.limpiarMensajes()
-        }
-        uiState.mensajeExito?.let { key ->
-            val msg = when (key) {
-                "detail_exito_confirmada" -> strExitoConfirmada
-                "detail_exito_cancelada" -> strExitoCancelada
-                "detail_exito_reprogramada" -> strExitoReprogramada
-                else -> key
-            }
-            snackbarHostState.showSnackbar(msg)
-            viewModel.limpiarMensajes()
+            snackbarHostState.showSnackbar(textos.getValue(mensaje))
         }
     }
 
@@ -109,24 +96,30 @@ fun DetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
+                colors = barraSuperiorColores(),
                 title = { Text(stringResource(R.string.detail_titulo)) },
                 navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.accion_volver),
-                        )
+                    if (onVolver != null) {
+                        IconButton(onClick = onVolver) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.accion_volver),
+                            )
+                        }
                     }
                 },
             )
         },
     ) { innerPadding ->
         val cita = uiState.cita
-        if (cita == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+        when {
+            uiState.isLoading -> Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) { CircularProgressIndicator() }
+
+            cita == null -> Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -134,11 +127,8 @@ fun DetailScreen(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
-        } else {
-            val servicio = uiState.servicio
-            val adicionalesTexto = if (cita.addons.isEmpty()) "—" else cita.addons.joinToString(", ") { it.name }
 
-            Column(
+            else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -146,7 +136,6 @@ fun DetailScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Tarjeta de Precios y Estado
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -164,10 +153,7 @@ fun DetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = stringResource(
-                                        R.string.precio_formato,
-                                        formatearPrecio(uiState.precioTotal),
-                                    ),
+                                    text = stringResource(R.string.precio_formato, formatearPrecio(uiState.precioTotal)),
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -178,155 +164,115 @@ fun DetailScreen(
 
                         HorizontalDivider()
 
-                        // Desglose de precios (Regla de negocio 4)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.detail_precio_base),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.precio_formato, formatearPrecio(uiState.precioBase)),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
+                        // Desglose: total = servicio + adicionales
+                        FilaPrecio(stringResource(R.string.detail_precio_base), uiState.precioBase)
                         if (uiState.precioAdicionales > 0) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.detail_precio_adicionales),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Text(
-                                    text = stringResource(R.string.precio_formato, formatearPrecio(uiState.precioAdicionales)),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
+                            FilaPrecio(stringResource(R.string.detail_precio_adicionales), uiState.precioAdicionales)
                         }
 
                         HorizontalDivider()
 
-                        // Detalles de la cita
+                        FilaDetalle(stringResource(R.string.detail_cliente), cita.customerName)
+                        FilaDetalle(stringResource(R.string.detail_servicio), cita.service.name)
                         FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_cliente),
-                            valor = cita.customerName,
+                            stringResource(R.string.detail_tipo_atencion),
+                            stringResource(
+                                if (cita.attentionType == AttentionType.IN_STORE) R.string.agendar_tipo_local
+                                else R.string.agendar_tipo_domicilio
+                            ),
                         )
                         FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_servicio),
-                            valor = servicio?.name ?: cita.service.name,
+                            stringResource(R.string.detail_adicionales),
+                            if (cita.addons.isEmpty()) "—" else cita.addons.joinToString(", ") { it.name },
                         )
                         FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_tipo_atencion),
-                            valor = if (cita.attentionType == com.example.turnofacil.domain.model.AttentionType.IN_STORE) stringResource(R.string.agendar_tipo_local) else stringResource(R.string.agendar_tipo_domicilio),
-                        )
-                        FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_adicionales),
-                            valor = if (cita.addons.isEmpty()) "—" else cita.addons.joinToString(", ") { it.name },
-                        )
-                        FilaDetalle(
-                            etiqueta = stringResource(R.string.detail_fecha_hora),
-                            valor = "${cita.date} · ${cita.time}",
+                            stringResource(R.string.detail_fecha_hora),
+                            "${formatearFecha(cita.date)} · ${formatearHora(cita.time)}",
                         )
                     }
                 }
 
-                // Botones de acción (RF5)
-                if (cita.status == com.example.turnofacil.domain.model.AppointmentStatus.PENDING) {
-                    Button(
-                        onClick = { viewModel.confirmarCita() },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                // Acciones (RF5)
+                if (puedeConfirmar && cita.status == AppointmentStatus.PENDING) {
+                    Button(onClick = viewModel::confirmarCita, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.detail_confirmar))
                     }
                 }
-
-                if (cita.status != com.example.turnofacil.domain.model.AppointmentStatus.CANCELED) {
-                    OutlinedButton(
-                        onClick = {
-                            if (onReprogramarExterna != null) {
-                                onReprogramarExterna()
-                            } else {
-                                viewModel.abrirDialogoReprogramar()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                if (puedeReprogramar && cita.status != AppointmentStatus.CANCELED) {
+                    OutlinedButton(onClick = viewModel::abrirDialogoReprogramar, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.detail_reprogramar))
                     }
-
-                    OutlinedButton(
-                        onClick = { viewModel.cancelarCita() },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
+                }
+                if (puedeCancelar && cita.status != AppointmentStatus.CANCELED) {
+                    OutlinedButton(onClick = viewModel::cancelarCita, modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = stringResource(R.string.detail_cancelar),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
-
                 Spacer(Modifier.height(8.dp))
             }
         }
     }
 
-    if (uiState.mostrarDialogoReprogramar && uiState.cita != null) {
+    val cita = uiState.cita
+    if (uiState.mostrarDialogoReprogramar && cita != null) {
         DialogoReprogramarCita(
-            fechaActual = uiState.cita?.date?.toString() ?: "Hoy",
-            horaActual = uiState.cita?.time?.toString() ?: "10:00",
-            onDismiss = { viewModel.cerrarDialogoReprogramar() },
-            onGuardar = { nuevaFecha, nuevaHora ->
-                viewModel.reprogramarCita(nuevaFecha, nuevaHora)
-            },
+            fechaActual = cita.date,
+            horaActual = cita.time,
+            onDismiss = viewModel::cerrarDialogoReprogramar,
+            onGuardar = viewModel::reprogramarCita,
         )
     }
 }
 
 @Composable
+private fun FilaPrecio(etiqueta: String, monto: Double) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(text = etiqueta, style = MaterialTheme.typography.bodySmall)
+        Text(
+            text = stringResource(R.string.precio_formato, formatearPrecio(monto)),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+/** Reprogramar con DatePicker + TimePicker (en lugar de escribir la fecha a mano). */
+@Composable
 private fun DialogoReprogramarCita(
-    fechaActual: String,
-    horaActual: String,
+    fechaActual: LocalDate,
+    horaActual: LocalTime,
     onDismiss: () -> Unit,
-    onGuardar: (String, String) -> Unit,
+    onGuardar: (LocalDate, LocalTime) -> Unit,
 ) {
     var fecha by remember { mutableStateOf(fechaActual) }
     var hora by remember { mutableStateOf(horaActual) }
+    var mostrarFecha by remember { mutableStateOf(false) }
+    var mostrarHora by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.detail_dialogo_reprogramar_titulo)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = fecha,
-                    onValueChange = { fecha = it },
-                    label = { Text(stringResource(R.string.detail_nueva_fecha)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = hora,
-                    onValueChange = { hora = it },
-                    label = { Text(stringResource(R.string.detail_nueva_hora)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Text(stringResource(R.string.detail_nueva_fecha), style = MaterialTheme.typography.labelMedium)
+                OutlinedButton(onClick = { mostrarFecha = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(painterResource(R.drawable.ic_calendar_today), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(formatearFecha(fecha))
+                }
+                Text(stringResource(R.string.detail_nueva_hora), style = MaterialTheme.typography.labelMedium)
+                OutlinedButton(onClick = { mostrarHora = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(painterResource(R.drawable.ic_schedule), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(formatearHora(hora))
+                }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    if (fecha.isNotBlank() && hora.isNotBlank()) {
-                        onGuardar(fecha.trim(), hora.trim())
-                    }
-                },
-            ) {
+            TextButton(onClick = { onGuardar(fecha, hora) }) {
                 Text(stringResource(R.string.accion_guardar))
             }
         },
@@ -336,4 +282,20 @@ private fun DialogoReprogramarCita(
             }
         },
     )
+
+    if (mostrarFecha) {
+        SelectorFechaDialog(
+            fechaInicial = fecha,
+            onConfirmar = { fecha = it },
+            onDismiss = { mostrarFecha = false },
+        )
+    }
+    if (mostrarHora) {
+        SelectorHoraDialog(
+            titulo = stringResource(R.string.detail_nueva_hora),
+            horaInicial = hora,
+            onConfirmar = { hora = it },
+            onDismiss = { mostrarHora = false },
+        )
+    }
 }

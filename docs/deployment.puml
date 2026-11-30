@@ -11,15 +11,15 @@ node "Dispositivo Móvil Android (Cliente)" {
   }
 }
 
-node "Servidor en la Nube (Backend)" {
-  component "API REST (Express / Node.js)" as API
-  database "Base de Datos Nube (SQLite / PostgreSQL)" as CLOUDDB
+node "Servidor en la Nube (Render, Node.js 18+)" {
+  component "API REST (Express) — backend/server.js" as API
+  database "database.json (DATA_DIR)" as CLOUDDB
 }
 
 UI --> VM
 VM --> REPO
 REPO --> ROOMDB : Persistencia Local
-REPO ..> API : Retrofit / HTTPS (JSON)
+REPO ..> API : Retrofit / HTTPS (JSON)\nBuildConfig.API_BASE_URL
 WORK --> REPO : Sincronización en segundo plano
 API --> CLOUDDB : Persistencia Remota
 

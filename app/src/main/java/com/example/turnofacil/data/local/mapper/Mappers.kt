@@ -5,6 +5,8 @@ package com.example.turnofacil.data.local.mapper
 import com.example.turnofacil.data.local.entity.AddonEntity
 import com.example.turnofacil.data.local.entity.AppointmentEntity
 import com.example.turnofacil.data.local.entity.ServiceEntity
+import com.example.turnofacil.data.local.entity.UserEntity
+import com.example.turnofacil.domain.model.Usuario
 import com.example.turnofacil.data.local.relation.AppointmentWithDetails
 import com.example.turnofacil.domain.model.Addon
 import com.example.turnofacil.domain.model.Appointment
@@ -57,7 +59,8 @@ fun AppointmentWithDetails.toDomain(): Appointment = Appointment(
     time = appointment.time,
     status = appointment.status,
     totalPrice = appointment.totalPrice,
-    updatedAt = appointment.updatedAt
+    updatedAt = appointment.updatedAt,
+    userId = appointment.userId,
 )
 
 fun Appointment.toEntity(syncState: SyncState): AppointmentEntity = AppointmentEntity(
@@ -71,5 +74,14 @@ fun Appointment.toEntity(syncState: SyncState): AppointmentEntity = AppointmentE
     status = status,
     totalPrice = totalPrice,
     syncState = syncState,
-    updatedAt = if (updatedAt > 0) updatedAt else System.currentTimeMillis()
+    updatedAt = if (updatedAt > 0) updatedAt else System.currentTimeMillis(),
+    userId = userId,
+)
+
+fun UserEntity.toDomain(): Usuario = Usuario(
+    id = id,
+    nombre = nombre,
+    email = email,
+    rol = rol,
+    activo = activo,
 )

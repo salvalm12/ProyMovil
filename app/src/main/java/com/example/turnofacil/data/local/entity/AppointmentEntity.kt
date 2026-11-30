@@ -22,10 +22,18 @@ import java.time.LocalTime
             childColumns = ["service_id"],
             onDelete = ForeignKey.RESTRICT,
         ),
+        // Si se borra el usuario, la cita se conserva sin dueño.
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["user_id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
     indices = [
         Index(value = ["service_id"]),
         Index(value = ["date", "time"]),
+        Index(value = ["user_id"]),
     ],
 )
 data class AppointmentEntity(
@@ -48,4 +56,7 @@ data class AppointmentEntity(
     val syncState: SyncState = SyncState.PENDING_CREATE,
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis(),
+    /** Usuario que agendó la cita (versión 2 de la base). */
+    @ColumnInfo(name = "user_id")
+    val userId: Long? = null,
 )

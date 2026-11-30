@@ -2,9 +2,7 @@
     <string name="app_name">TurnoFácil</string>
 
     <!-- Navegación -->
-    <string name="nav_inicio">Inicio</string>
     <string name="nav_servicios">Servicios</string>
-    <string name="nav_agendar">Agendar</string>
     <string name="nav_agenda">Agenda</string>
     <string name="nav_admin">Administración</string>
     <string name="nav_configuracion">Configuración</string>
@@ -18,21 +16,6 @@
     <string name="accion_editar">Editar</string>
     <string name="accion_eliminar">Eliminar</string>
     <string name="accion_confirmar">Confirmar</string>
-
-    <!-- Inicio -->
-    <string name="inicio_titulo">Inicio</string>
-    <string name="inicio_bienvenida">Bienvenido a TurnoFácil</string>
-    <string name="inicio_resumen_dia">Resumen del día</string>
-    <string name="inicio_citas_hoy">Citas de hoy</string>
-    <string name="inicio_servicios_activos">Servicios activos</string>
-    <string name="inicio_acciones_rapidas">Acciones rápidas</string>
-    <string name="inicio_ver_agenda">Ver agenda del día</string>
-    <string name="inicio_agendar_cita">Agendar nueva cita</string>
-    <string name="inicio_admin_servicios">Administrar servicios</string>
-    <string name="inicio_estado_sincronizacion">Estado de sincronización</string>
-    <string name="inicio_conectado">Con conexión</string>
-    <string name="inicio_sin_conexion">Sin conexión — los cambios se guardan en el dispositivo</string>
-    <string name="inicio_sync_pendiente">Cambios pendientes por sincronizar</string>
 
     <!-- Servicios -->
     <string name="servicios_titulo">Servicios</string>
@@ -82,8 +65,8 @@
     <string name="agenda_filtro_pendiente">Pendiente</string>
     <string name="agenda_filtro_confirmada">Confirmada</string>
     <string name="agenda_filtro_cancelada">Cancelada</string>
-    <string name="agenda_sync_conectado">Conectado — Datos sincronizados</string>
-    <string name="agenda_sync_pendiente">Sin conexión — Cambios pendientes por sincronizar</string>
+    <string name="agenda_sync_conectado">Conectado — datos sincronizados</string>
+    <string name="agenda_sync_pendiente">Conectado — %1$d cambios por sincronizar</string>
     <string name="agenda_accion_confirmar">Confirmar</string>
     <string name="agenda_accion_cancelar">Cancelar</string>
     <string name="agenda_hoy">Hoy</string>
@@ -105,8 +88,8 @@
     <string name="detail_cancelar">Cancelar Cita</string>
     <string name="detail_no_encontrada">No se encontró la cita seleccionada</string>
     <string name="detail_dialogo_reprogramar_titulo">Reprogramar Cita</string>
-    <string name="detail_nueva_fecha">Nueva fecha (ej. Hoy, Mañana)</string>
-    <string name="detail_nueva_hora">Nueva hora (HH:mm)</string>
+    <string name="detail_nueva_fecha">Nueva fecha</string>
+    <string name="detail_nueva_hora">Nueva hora</string>
     <string name="detail_error_horario_ocupado">El horario ya se encuentra ocupado por otra cita activa.</string>
     <string name="detail_exito_reprogramada">Cita reprogramada con éxito.</string>
     <string name="detail_exito_confirmada">Cita confirmada con éxito.</string>
@@ -144,8 +127,74 @@
     <string name="settings_sincronizacion">Sincronización de datos</string>
     <string name="settings_sync_activada">Sincronización automática</string>
     <string name="settings_sync_descripcion">Respalda las citas en la nube cuando hay conexión HTTPS activa</string>
-    <string name="settings_ultima_sincronizacion">Última sincronización:</string>
     <string name="settings_estado_conexion">Estado de conexión:</string>
     <string name="settings_guardar_horario">Guardar horario</string>
     <string name="settings_horario_guardado">Horario de atención actualizado correctamente.</string>
+
+    <!-- Agregadas en la versión final -->
+    <string name="agendar_fecha">Fecha</string>
+    <string name="agendar_resumen">Resumen de la cita</string>
+    <string name="agendar_error_hora_vacia">Selecciona una hora para la cita</string>
+    <string name="agendar_error_fecha_pasada">La fecha y hora ya pasaron; elige otra</string>
+    <string name="agendar_error_general">No se pudo guardar la cita. Revisa el servicio seleccionado e intenta de nuevo</string>
+    <string name="agenda_sync_sin_conexion">Sin conexión — %1$d cambios guardados en el dispositivo</string>
+    <string name="agenda_servicio_y_tipo">%1$s · %2$s</string>
+    <string name="agenda_selecciona_cita">Selecciona una cita para ver su detalle</string>
+    <string name="agenda_dia_anterior">Día anterior</string>
+    <string name="agenda_dia_siguiente">Día siguiente</string>
+    <string name="error_generico">Ocurrió un error. Intenta de nuevo</string>
+    <string name="admin_guardado">Servicio guardado</string>
+    <string name="admin_dado_de_baja">Servicio dado de baja (inactivo)</string>
+    <string name="settings_horario_invalido">La hora de apertura debe ser anterior a la de cierre</string>
+    <string name="settings_sync_solicitada">Sincronización en cola: se ejecutará en cuanto haya conexión</string>
+    <string name="settings_nunca">Nunca</string>
+    <string name="settings_ultima_sincronizacion_valor">Última sincronización: %1$s</string>
+    <string name="settings_sincronizar_ahora">Sincronizar ahora</string>
+    <string name="settings_etiqueta_valor">%1$s: %2$s</string>
+
+    <!-- Usuarios, login y permisos (RF12, RF13) -->
+    <string name="nav_mis_citas">Mis citas</string>
+    <string name="nav_usuarios">Usuarios</string>
+    <string name="login_titulo">Iniciar sesión</string>
+    <string name="login_subtitulo">Entra para agendar y administrar tus citas</string>
+    <string name="auth_email">Correo electrónico</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_mostrar">Mostrar</string>
+    <string name="auth_ocultar">Ocultar</string>
+    <string name="login_entrar">Entrar</string>
+    <string name="login_crear_cuenta">¿No tienes cuenta? Crea una</string>
+    <string name="login_error_campos_vacios">Escribe tu correo y tu contraseña</string>
+    <string name="login_error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="login_error_inactivo">Tu cuenta está desactivada. Contacta al administrador</string>
+    <string name="login_cuentas_demo">Cuentas de prueba: admin@turnofacil.com / Admin123 · empleado@turnofacil.com / Empleado123 · cliente@turnofacil.com / Cliente123</string>
+    <string name="registro_titulo">Crear cuenta</string>
+    <string name="registro_subtitulo">Regístrate como cliente para agendar tus citas</string>
+    <string name="registro_nombre">Nombre completo</string>
+    <string name="registro_error_nombre">Escribe tu nombre</string>
+    <string name="registro_error_email">Escribe un correo válido (ej. nombre@correo.com)</string>
+    <string name="registro_error_email_registrado">Ese correo ya tiene una cuenta</string>
+    <string name="registro_error_password">Usa al menos 8 caracteres con letras y números</string>
+    <string name="registro_ayuda_password">Mínimo 8 caracteres, con letras y números</string>
+    <string name="registro_confirmar_password">Confirmar contraseña</string>
+    <string name="registro_error_confirmacion">Las contraseñas no coinciden</string>
+    <string name="registro_crear">Crear cuenta</string>
+    <string name="registro_ya_tengo_cuenta">Ya tengo cuenta, iniciar sesión</string>
+    <string name="usuarios_titulo">Usuarios</string>
+    <string name="usuarios_tu">%1$s (tú)</string>
+    <string name="usuarios_rol">Rol: %1$s</string>
+    <string name="usuarios_activo">Activo</string>
+    <string name="usuarios_inactivo">Inactivo</string>
+    <string name="usuarios_actualizado">Usuario actualizado</string>
+    <string name="usuarios_no_permitido">No puedes hacer ese cambio</string>
+    <string name="rol_admin">Administrador</string>
+    <string name="rol_empleado">Empleado</string>
+    <string name="rol_cliente">Cliente</string>
+    <string name="sin_permiso_titulo">No tienes permiso para ver esta sección</string>
+    <string name="sin_permiso_mensaje">Tu rol no tiene acceso a esta pantalla. Si crees que es un error, pide al administrador que revise tu cuenta.</string>
+    <string name="sin_permiso_volver">Ir a Servicios</string>
+    <string name="mis_citas_titulo">Mis citas</string>
+    <string name="mis_citas_vacia">Aún no tienes citas. Agenda una desde Servicios.</string>
+    <string name="settings_cuenta">Mi cuenta</string>
+    <string name="settings_rol">Rol: %1$s</string>
+    <string name="settings_cerrar_sesion">Cerrar sesión</string>
 </resources>

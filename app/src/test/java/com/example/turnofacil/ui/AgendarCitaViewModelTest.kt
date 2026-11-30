@@ -2,6 +2,7 @@ package com.example.turnofacil.ui
 
 import com.example.turnofacil.data.fake.FakeAppointmentRepository
 import com.example.turnofacil.data.fake.FakeServiceRepository
+import com.example.turnofacil.data.fake.FakeSettingsRepository
 import com.example.turnofacil.ui.viewmodel.AgendarCitaViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +22,8 @@ class AgendarCitaViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val servicioRepo = FakeServiceRepository()
-    private val citaRepo = FakeAppointmentRepository(servicioRepo)
+    private val settingsRepo = FakeSettingsRepository()
+    private val citaRepo = FakeAppointmentRepository(servicioRepo, settingsRepo)
 
     @Before
     fun setUp() {
@@ -35,7 +37,7 @@ class AgendarCitaViewModelTest {
 
     @Test
     fun test_actualizar_nombre_actualiza_estado() = runTest {
-        val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo)
+        val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo, settingsRepo)
         viewModel.onNombreChange("Carlos")
         assertEquals("Carlos", viewModel.uiState.value.nombreCliente)
         assertFalse(viewModel.uiState.value.errorNombreVacio)
@@ -43,7 +45,7 @@ class AgendarCitaViewModelTest {
 
     @Test
     fun test_nombre_vacio_muestra_error() = runTest {
-        val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo)
+        val viewModel = AgendarCitaViewModel(servicioRepo, citaRepo, settingsRepo)
         viewModel.onNombreChange("")
         viewModel.enviar()
         assertTrue(viewModel.uiState.value.errorNombreVacio)

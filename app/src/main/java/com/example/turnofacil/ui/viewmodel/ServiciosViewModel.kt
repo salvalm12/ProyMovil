@@ -28,16 +28,10 @@ class ServiciosViewModel(
             serviceRepository.observeActive()
                 .map { lista ->
                     val activos = lista.filter { it.active }
-                    ServiciosUiState(servicios = activos, cargando = false, error = null)
+                    ServiciosUiState(servicios = activos, cargando = false, hayError = false)
                 }
-                .catch { throwable ->
-                    emit(
-                        ServiciosUiState(
-                            servicios = emptyList(),
-                            cargando = false,
-                            error = throwable.message ?: "Error al cargar servicios",
-                        )
-                    )
+                .catch {
+                    emit(ServiciosUiState(servicios = emptyList(), cargando = false, hayError = true))
                 }
                 .collect { estado ->
                     _uiState.value = estado

@@ -25,5 +25,7 @@ class SeedCallback : RoomDatabase.Callback() {
             "(3, 'Tratamiento', 100.0, 1), " +
             "(4, 'Barba', 80.0, 1)"
         )
+
+        insertarUsuariosIniciales(db)
     }
 }

@@ -38,6 +38,10 @@ interface ServiceDao {
     @Query("SELECT * FROM service WHERE active = 1 ORDER BY name")
     fun observeActive(): Flow<List<ServiceEntity>>
 
+    /** Servicios con cambios locales que aún no se suben al servidor. */
+    @Query("SELECT COUNT(*) FROM service WHERE sync_state != 'SYNCED'")
+    fun observePendingCount(): Flow<Int>
+
     /** Todos los servicios, incluidos los inactivos (administración). */
     @Query("SELECT * FROM service ORDER BY name")
     fun observeAll(): Flow<List<ServiceEntity>>
@@ -52,7 +56,7 @@ interface ServiceDao {
         """
         UPDATE service
         SET active = 0,
-            sync_state = 'PENDIENTE',
+            sync_state = 'PENDING_UPDATE',
             updated_at = :updatedAt
         WHERE id = :id
         """,

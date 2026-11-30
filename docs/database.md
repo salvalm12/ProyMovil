@@ -10,6 +10,10 @@ La base de datos local de TurnoFácil está construida sobre Room (SQLite) con e
 4. **`appointment_addon_cross_ref`**: Tabla intermedia N-M entre citas y adicionales.
 5. **`notification`**: Notificaciones y recordatorios locales (RF10).
 6. **`media`**: Archivos multimedia asociados a servicios o citas (RF11).
+7. **`usuario`** (versión 2): Usuarios finales con rol `ADMIN`, `EMPLEADO` o `CLIENTE`. El email es único y la contraseña se guarda como hash PBKDF2-HMAC-SHA256 con salt aleatorio. `appointment.user_id` apunta al usuario que agendó (`ON DELETE SET NULL`).
+
+### Migración 1 → 2
+`data/local/Migraciones.kt` crea la tabla `usuario`, agrega `appointment.user_id` con su índice e inserta las cuentas de prueba. No se usa `fallbackToDestructiveMigration`, así que las citas existentes se conservan.
 
 ## Cobertura de Operaciones CRUD y Sincronización
 

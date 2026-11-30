@@ -1,60 +1,87 @@
 package com.example.turnofacil.ui.theme
 
-/** Configuración del tema Material 3 para modos claro y oscuro. */
+/** Tema Material 3 de TurnoFácil (claro y oscuro) con paleta propia. */
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = Violeta,
+    onPrimary = SobreVioleta,
+    primaryContainer = VioletaSuave,
+    onPrimaryContainer = SobreVioletaSuave,
+    secondary = Coral,
+    onSecondary = SobreCoral,
+    secondaryContainer = CoralSuave,
+    onSecondaryContainer = SobreCoralSuave,
+    tertiary = Ambar,
+    onTertiary = SobreAmbar,
+    tertiaryContainer = AmbarSuave,
+    onTertiaryContainer = SobreAmbarSuave,
+    background = Fondo,
+    onBackground = SobreFondo,
+    surface = Superficie,
+    onSurface = SobreFondo,
+    surfaceVariant = SuperficieVariante,
+    onSurfaceVariant = SobreSuperficieVariante,
+    outline = Contorno,
+    surfaceContainerLowest = ContenedorMasBajo,
+    surfaceContainerLow = ContenedorBajo,
+    surfaceContainer = Contenedor,
+    surfaceContainerHigh = ContenedorAlto,
+    surfaceContainerHighest = ContenedorMasAlto,
+    error = Error,
+    errorContainer = ErrorSuave,
 )
 
+private val DarkColorScheme = darkColorScheme(
+    primary = VioletaOscuro,
+    onPrimary = SobreVioletaOscuro,
+    primaryContainer = VioletaSuaveOscuro,
+    onPrimaryContainer = VioletaSuave,
+    secondary = CoralOscuro,
+    secondaryContainer = CoralSuaveOscuro,
+    onSecondaryContainer = CoralSuave,
+    tertiary = AmbarOscuro,
+    tertiaryContainer = AmbarSuaveOscuro,
+    onTertiaryContainer = AmbarSuave,
+    background = FondoOscuro,
+    surface = SuperficieOscura,
+    surfaceContainerLow = SuperficieOscura,
+    surfaceContainer = ContenedorOscuro,
+    surfaceContainerHigh = ContenedorAltoOscuro,
+    surfaceContainerHighest = ContenedorAltoOscuro,
+)
+
+/**
+ * Se quitó el "color dinámico" (Android 12+), porque tomaba los colores del fondo de
+ * pantalla del teléfono e ignoraba esta paleta.
+ */
 @Composable
 fun TurnoFacilTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
+        shapes = TurnoFacilShapes,
         content = content
     )
 }
+
+/** Barra superior de color (violeta con texto blanco). Se usa en el `colors` de cada TopAppBar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun barraSuperiorColores(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
+    containerColor = MaterialTheme.colorScheme.primary,
+    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+)

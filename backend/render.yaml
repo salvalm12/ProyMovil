@@ -1,0 +1,11 @@
+# Blueprint de Render (https://render.com): despliega la API REST de TurnoFácil en la nube.
+# En Render: New > Blueprint > selecciona este repositorio. Usa el plan gratuito.
+services:
+  - type: web
+    name: turnofacil-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /

@@ -12,10 +12,25 @@
 - **RF9 (Sincronización en Nube)**: Retrofit + WorkManager respaldan cambios en la API REST.
 - **RF10 (Notificaciones)**: Registro de notificaciones locales.
 - **RF11 (Multimedia)**: Soporte para adjuntar archivos multimedia.
+- **RF12 (Autenticación)**: Inicio de sesión con correo y contraseña, registro de clientes y cierre de sesión. Contraseñas con hash PBKDF2 + salt; la sesión guarda solo el id del usuario.
+- **RF13 (Roles y permisos)**: Cada usuario tiene un rol y solo ve las pantallas y acciones permitidas. La protección se aplica en el menú, en las rutas (pantalla "Sin permiso") y en los repositorios (`AppError.SIN_PERMISO`).
+
+| Permiso | ADMIN | EMPLEADO | CLIENTE |
+| --- | :-: | :-: | :-: |
+| Ver servicios | ✓ | ✓ | ✓ |
+| Agendar cita | ✓ | ✓ | ✓ (a su nombre) |
+| Ver agenda completa | ✓ | ✓ | — |
+| Ver "Mis citas" | — | — | ✓ |
+| Confirmar cita | ✓ | ✓ | — |
+| Cancelar cita | ✓ | ✓ | ✓ (solo las suyas) |
+| Reprogramar cita | ✓ | ✓ | — |
+| Administrar servicios | ✓ | — | — |
+| Administrar usuarios | ✓ | — | — |
+| Horario y sincronización | ✓ | — | — |
 
 ## Requerimientos No Funcionales (RNF)
 - **RNF1 (Persistencia)**: SQLite mediante Room v2.6+.
-- **RNF2 (Navegación Adaptable)**: Material 3 NavigationSuiteScaffold (NavigationBar / NavigationRail / PermanentNavigationDrawer).
+- **RNF2 (Navegación Adaptable)**: NavigationBar (< 600 dp), NavigationRail (600–839 dp) y PermanentNavigationDrawer (≥ 840 dp), implementados en `AdaptiveNavigation.kt`.
 - **RNF3 (Internacionalización)**: Recursos en español e inglés sin cadenas "hardcoded".
 - **RNF4 (Rendimiento)**: Respuestas UI inmediatas en memoria/Room.
 - **RNF5 (Seguridad)**: Comunicación HTTPS obligatoria con TLS.
@@ -23,7 +38,7 @@
 - **RNF7 (Inyección de Dependencias)**: Inyección manual con `AppContainer`.
 
 ## Diagramas de Arquitectura
-- **Base de Datos (ER)**: [docs/er.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/er.puml)
-- **Despliegue**: [docs/deployment.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/deployment.puml)
-- **Paquetes UML**: [docs/packages.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/packages.puml)
-- **Componentes UML**: [docs/components.puml](file:///C:/Users/salva/StudioProjects/ProyMovil/docs/components.puml)
+- **Base de Datos (ER)**: [docs/er.puml](er.puml)
+- **Despliegue**: [docs/deployment.puml](deployment.puml)
+- **Paquetes UML**: [docs/packages.puml](packages.puml)
+- **Componentes UML**: [docs/components.puml](components.puml)

@@ -8,7 +8,11 @@ enum class AttentionType { IN_STORE, AT_HOME }
 enum class AppointmentStatus { PENDING, CONFIRMED, CANCELED }
 enum class SyncState { SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE }
 enum class SyncTable { SERVICE, APPOINTMENT }
-enum class AppError { SLOT_TAKEN, OUTSIDE_HOURS, INVALID_NAME, NOT_FOUND, NETWORK, SERVER, UNKNOWN }
+enum class AppError {
+    SLOT_TAKEN, OUTSIDE_HOURS, INVALID_NAME, NOT_FOUND, NETWORK, SERVER, UNKNOWN,
+    // Autenticación y permisos
+    CREDENCIALES_INVALIDAS, EMAIL_YA_REGISTRADO, USUARIO_INACTIVO, SIN_PERMISO
+}
 
 enum class TipoNotificacion { RECORDATORIO, CONFIRMACION, CANCELACION }
 enum class TipoPropietarioMedia { SERVICIO, CITA }
@@ -46,7 +50,9 @@ data class Appointment(
     val time: LocalTime,
     val status: AppointmentStatus = AppointmentStatus.PENDING,
     val totalPrice: Double,
-    val updatedAt: Long = 0
+    val updatedAt: Long = 0,
+    /** Usuario que agendó la cita (null en citas anteriores al login o descargadas del servidor). */
+    val userId: Long? = null,
 )
 
 data class BusinessHours(

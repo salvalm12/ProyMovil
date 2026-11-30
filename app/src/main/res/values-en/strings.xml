@@ -2,9 +2,7 @@
     <string name="app_name">TurnoFácil</string>
 
     <!-- Navigation -->
-    <string name="nav_inicio">Home</string>
     <string name="nav_servicios">Services</string>
-    <string name="nav_agendar">Book</string>
     <string name="nav_agenda">Schedule</string>
     <string name="nav_admin">Management</string>
     <string name="nav_configuracion">Settings</string>
@@ -20,19 +18,6 @@
     <string name="accion_confirmar">Confirm</string>
 
     <!-- Home -->
-    <string name="inicio_titulo">Home</string>
-    <string name="inicio_bienvenida">Welcome to TurnoFácil</string>
-    <string name="inicio_resumen_dia">Today\'s summary</string>
-    <string name="inicio_citas_hoy">Appointments today</string>
-    <string name="inicio_servicios_activos">Active services</string>
-    <string name="inicio_acciones_rapidas">Quick actions</string>
-    <string name="inicio_ver_agenda">View today\'s schedule</string>
-    <string name="inicio_agendar_cita">Book a new appointment</string>
-    <string name="inicio_admin_servicios">Manage services</string>
-    <string name="inicio_estado_sincronizacion">Sync status</string>
-    <string name="inicio_conectado">Online</string>
-    <string name="inicio_sin_conexion">Offline — changes are saved on the device</string>
-    <string name="inicio_sync_pendiente">Changes pending sync</string>
 
     <!-- Services -->
     <string name="servicios_titulo">Services</string>
@@ -82,8 +67,8 @@
     <string name="agenda_filtro_pendiente">Pending</string>
     <string name="agenda_filtro_confirmada">Confirmed</string>
     <string name="agenda_filtro_cancelada">Cancelled</string>
-    <string name="agenda_sync_conectado">Online — Data synchronized</string>
-    <string name="agenda_sync_pendiente">Offline — Changes pending synchronization</string>
+    <string name="agenda_sync_conectado">Online — data synchronized</string>
+    <string name="agenda_sync_pendiente">Online — %1$d changes waiting to sync</string>
     <string name="agenda_accion_confirmar">Confirm</string>
     <string name="agenda_accion_cancelar">Cancel</string>
     <string name="agenda_hoy">Today</string>
@@ -105,8 +90,8 @@
     <string name="detail_cancelar">Cancel Appointment</string>
     <string name="detail_no_encontrada">The selected appointment was not found</string>
     <string name="detail_dialogo_reprogramar_titulo">Reschedule Appointment</string>
-    <string name="detail_nueva_fecha">New Date (e.g. Today, Tomorrow)</string>
-    <string name="detail_nueva_hora">New Time (HH:mm)</string>
+    <string name="detail_nueva_fecha">New date</string>
+    <string name="detail_nueva_hora">New time</string>
     <string name="detail_error_horario_ocupado">The time slot is already occupied by another active appointment.</string>
     <string name="detail_exito_reprogramada">Appointment rescheduled successfully.</string>
     <string name="detail_exito_confirmada">Appointment confirmed successfully.</string>
@@ -144,8 +129,74 @@
     <string name="settings_sincronizacion">Data Synchronization</string>
     <string name="settings_sync_activada">Automatic Sync</string>
     <string name="settings_sync_descripcion">Back up appointments to the cloud when HTTPS connection is active</string>
-    <string name="settings_ultima_sincronizacion">Last synchronization:</string>
     <string name="settings_estado_conexion">Connection status:</string>
     <string name="settings_guardar_horario">Save Hours</string>
     <string name="settings_horario_guardado">Business hours updated successfully.</string>
+
+    <!-- Agregadas en la versión final -->
+    <string name="agendar_fecha">Date</string>
+    <string name="agendar_resumen">Booking summary</string>
+    <string name="agendar_error_hora_vacia">Choose a time for the appointment</string>
+    <string name="agendar_error_fecha_pasada">That date and time have already passed; choose another</string>
+    <string name="agendar_error_general">The appointment could not be saved. Check the selected service and try again</string>
+    <string name="agenda_sync_sin_conexion">Offline — %1$d changes saved on the device</string>
+    <string name="agenda_servicio_y_tipo">%1$s · %2$s</string>
+    <string name="agenda_selecciona_cita">Select an appointment to see its details</string>
+    <string name="agenda_dia_anterior">Previous day</string>
+    <string name="agenda_dia_siguiente">Next day</string>
+    <string name="error_generico">Something went wrong. Please try again</string>
+    <string name="admin_guardado">Service saved</string>
+    <string name="admin_dado_de_baja">Service deactivated</string>
+    <string name="settings_horario_invalido">Opening time must be earlier than closing time</string>
+    <string name="settings_sync_solicitada">Sync queued: it will run as soon as there is a connection</string>
+    <string name="settings_nunca">Never</string>
+    <string name="settings_ultima_sincronizacion_valor">Last sync: %1$s</string>
+    <string name="settings_sincronizar_ahora">Sync now</string>
+    <string name="settings_etiqueta_valor">%1$s: %2$s</string>
+
+    <!-- Usuarios, login y permisos (RF12, RF13) -->
+    <string name="nav_mis_citas">My appointments</string>
+    <string name="nav_usuarios">Users</string>
+    <string name="login_titulo">Sign in</string>
+    <string name="login_subtitulo">Sign in to book and manage your appointments</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_mostrar">Show</string>
+    <string name="auth_ocultar">Hide</string>
+    <string name="login_entrar">Sign in</string>
+    <string name="login_crear_cuenta">No account? Create one</string>
+    <string name="login_error_campos_vacios">Enter your email and password</string>
+    <string name="login_error_credenciales">Incorrect email or password</string>
+    <string name="login_error_inactivo">Your account is deactivated. Contact the administrator</string>
+    <string name="login_cuentas_demo">Test accounts: admin@turnofacil.com / Admin123 · empleado@turnofacil.com / Empleado123 · cliente@turnofacil.com / Cliente123</string>
+    <string name="registro_titulo">Create account</string>
+    <string name="registro_subtitulo">Sign up as a customer to book your appointments</string>
+    <string name="registro_nombre">Full name</string>
+    <string name="registro_error_nombre">Enter your name</string>
+    <string name="registro_error_email">Enter a valid email (e.g. name@mail.com)</string>
+    <string name="registro_error_email_registrado">That email already has an account</string>
+    <string name="registro_error_password">Use at least 8 characters with letters and numbers</string>
+    <string name="registro_ayuda_password">At least 8 characters, with letters and numbers</string>
+    <string name="registro_confirmar_password">Confirm password</string>
+    <string name="registro_error_confirmacion">Passwords do not match</string>
+    <string name="registro_crear">Create account</string>
+    <string name="registro_ya_tengo_cuenta">I already have an account, sign in</string>
+    <string name="usuarios_titulo">Users</string>
+    <string name="usuarios_tu">%1$s (you)</string>
+    <string name="usuarios_rol">Role: %1$s</string>
+    <string name="usuarios_activo">Active</string>
+    <string name="usuarios_inactivo">Inactive</string>
+    <string name="usuarios_actualizado">User updated</string>
+    <string name="usuarios_no_permitido">You cannot make that change</string>
+    <string name="rol_admin">Administrator</string>
+    <string name="rol_empleado">Employee</string>
+    <string name="rol_cliente">Customer</string>
+    <string name="sin_permiso_titulo">You do not have permission to see this section</string>
+    <string name="sin_permiso_mensaje">Your role does not have access to this screen. If you think this is a mistake, ask the administrator to review your account.</string>
+    <string name="sin_permiso_volver">Go to Services</string>
+    <string name="mis_citas_titulo">My appointments</string>
+    <string name="mis_citas_vacia">You have no appointments yet. Book one from Services.</string>
+    <string name="settings_cuenta">My account</string>
+    <string name="settings_rol">Role: %1$s</string>
+    <string name="settings_cerrar_sesion">Sign out</string>
 </resources>

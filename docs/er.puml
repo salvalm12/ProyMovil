@@ -36,6 +36,19 @@ entity "appointment" as appointment {
   total_price : REAL
   sync_state : TEXT
   updated_at : INTEGER (Long)
+  user_id : INTEGER <<FK>> (nullable, v2)
+}
+
+entity "usuario" as usuario {
+  * id : INTEGER <<PK>>
+  --
+  nombre : TEXT
+  email : TEXT <<UNIQUE>>
+  password_hash : TEXT (PBKDF2)
+  salt : TEXT
+  rol : TEXT (ADMIN | EMPLEADO | CLIENTE)
+  activo : INTEGER (Boolean)
+  updated_at : INTEGER (Long)
 }
 
 entity "appointment_addon_cross_ref" as cross_ref {
@@ -49,21 +62,24 @@ entity "notification" as notification {
   appointment_id : INTEGER <<FK>>
   type : TEXT
   scheduled_at : INTEGER (Long)
-  sent : INTEGER (Boolean)
+  message : TEXT
+  delivered : INTEGER (Boolean)
 }
 
 entity "media" as media {
   * id : INTEGER <<PK>>
   --
-  owner_id : INTEGER
   owner_type : TEXT
-  file_path : TEXT
+  owner_id : INTEGER
+  uri : TEXT
   mime_type : TEXT
+  created_at : INTEGER (Long)
 }
 
 service ||--o{ appointment : "ofrece"
 appointment ||--o{ cross_ref : "incluye"
 addon ||--o{ cross_ref : "es incluido en"
 appointment ||--o{ notification : "genera"
+usuario |o--o{ appointment : "agenda"
 
 @enduml

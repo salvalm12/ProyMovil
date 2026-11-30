@@ -13,6 +13,10 @@ import java.time.LocalTime
 interface AppointmentRepository {
     fun observeByDate(date: LocalDate): Flow<List<Appointment>>
     fun observe(id: Long): Flow<Appointment?>
+    /** Citas de un usuario (pantalla "Mis citas" del rol CLIENTE). */
+    fun observeByUser(userId: Long): Flow<List<Appointment>>
+    /** Número de cambios locales (servicios + citas) pendientes de subir al servidor. */
+    fun observePendingSyncCount(): Flow<Int>
     suspend fun isSlotFree(date: LocalDate, time: LocalTime, ignoreId: Long = 0): Boolean
     suspend fun book(
         serviceId: Long,

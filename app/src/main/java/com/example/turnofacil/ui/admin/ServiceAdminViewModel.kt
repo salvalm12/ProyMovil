@@ -1,10 +1,9 @@
 package com.example.turnofacil.ui.admin
 
-/** ViewModel que gestiona la lógica y operaciones de administración de servicios. */
+/** ViewModel que gestiona alta, edición y baja lógica de servicios. */
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.turnofacil.data.fake.FakeServiceRepository
 import com.example.turnofacil.data.repository.ServiceRepository
 import com.example.turnofacil.domain.model.Service
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,21 +13,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ServiceAdminViewModel(
-    private val serviceRepository: ServiceRepository = FakeServiceRepository()
+    private val serviceRepository: ServiceRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServiceAdminUiState())
     val uiState: StateFlow<ServiceAdminUiState> = _uiState.asStateFlow()
 
     init {
-        cargarServicios()
-    }
-
-    private fun cargarServicios() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            serviceRepository.observeActive().collect { lista ->
-                _uiState.update { it.copy(servicios = lista, isLoading = false) }
+            serviceRepository.observeAll().collect { lista ->
+                _uiState.update {
+                    it.copy(
+                        servicios = lista.sortedWith(compareByDescending<Service> { s -> s.active }.thenBy { s -> s.name }),
+                        isLoading = false
+                    )
+                }
             }
         }
     }
@@ -45,27 +44,37 @@ class ServiceAdminViewModel(
         _uiState.update { it.copy(mostrarDialogoServicio = false, servicioEditando = null) }
     }
 
-    fun guardarServicio(servicio: Service) {
-        viewModelScope.launch {
-            if (servicio.name.isBlank()) {
-                _uiState.update { it.copy(mensajeError = "admin_error_nombre_vacio") }
-                return@launch
-            }
-            if (servicio.price <= 0) {
-                _uiState.update { it.copy(mensajeError = "admin_error_precio_invalido") }
-                return@launch
-            }
-            if (servicio.durationMin <= 0) {
-                _uiState.update { it.copy(mensajeError = "admin_error_duracion_invalida") }
-                return@launch
-            }
+    /**
+     * Valida y guarda. Al editar se parte del servicio original (copy) para conservar
+     * su remoteId; si no, el servidor no sabría qué registro actualizar.
+     */
+    fun guardarServicio(nombre: String, precioTexto: String, duracionTexto: String, activo: Boolean) {
+        val precio = precioTexto.replace(',', '.').toDoubleOrNull()
+        val duracion = duracionTexto.toIntOrNull()
+        val error = when {
+            nombre.isBlank() -> MensajeAdmin.NOMBRE_VACIO
+            precio == null || precio <= 0 -> MensajeAdmin.PRECIO_INVALIDO
+            duracion == null || duracion <= 0 -> MensajeAdmin.DURACION_INVALIDA
+            else -> null
+        }
+        if (error != null) {
+            _uiState.update { it.copy(mensaje = error) }
+            return
+        }
 
-            if (servicio.id > 0) {
-                serviceRepository.update(servicio)
+        val original = _uiState.value.servicioEditando
+        viewModelScope.launch {
+            if (original != null) {
+                serviceRepository.update(
+                    original.copy(name = nombre.trim(), price = precio!!, durationMin = duracion!!, active = activo)
+                )
             } else {
-                serviceRepository.create(servicio)
+                serviceRepository.create(
+                    Service(name = nombre.trim(), price = precio!!, durationMin = duracion!!, active = activo)
+                )
             }
             cerrarDialogoServicio()
+            _uiState.update { it.copy(mensaje = MensajeAdmin.GUARDADO) }
         }
     }
 
@@ -78,6 +87,7 @@ class ServiceAdminViewModel(
         viewModelScope.launch {
             serviceRepository.deactivate(servicio.id)
             cerrarDialogoBajaLogica()
+            _uiState.update { it.copy(mensaje = MensajeAdmin.DADO_DE_BAJA) }
         }
     }
 
@@ -86,6 +96,6 @@ class ServiceAdminViewModel(
     }
 
     fun limpiarMensajes() {
-        _uiState.update { it.copy(mensajeError = null, mensajeExito = null) }
+        _uiState.update { it.copy(mensaje = null) }
     }
 }
